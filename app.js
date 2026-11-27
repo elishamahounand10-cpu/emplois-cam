@@ -7,6 +7,8 @@ const STORAGE_KEYS = {
   companyJobs: "emploi-cam.company-jobs.v1",
   positions: "emploi-cam.positions.v1",
   notifications: "emploi-cam.notifications.v1",
+  settings: "emploi-cam.settings.v1",
+  companyRequests: "emploi-cam.company-requests.v1",
 };
 
 const now = Date.now();
@@ -22,6 +24,17 @@ const demoJobs = [
   { id: "stage-data", title: "Assistant·e données et reporting", company: "Atlas Initiative", initials: "AI", logo: "teal", city: "Douala", kind: "stage", category: "Technologie", tags: ["Excel", "Analyse"], duration: "3 mois", addedHoursAgo: 53, expiresInDays: 9, positionsTotal: 1, positionsRemaining: 1, salary: "Indemnité à discuter", verified: false, description: "Contribuez à l'organisation des données et à la production de synthèses utiles au suivi des activités.", responsibilities: ["Vérifier et mettre en forme des données.", "Aider à réaliser des tableaux de suivi.", "Préparer des synthèses périodiques."], requirements: "Étudiant·e en informatique, statistiques, économie ou gestion. Bonne pratique des tableurs." },
   { id: "alternance-commercial", title: "Assistant·e commercial·e", company: "Kivu Commerce", initials: "KC", logo: "slate", city: "Yaoundé", kind: "alternance", category: "Commerce", tags: ["Vente", "Communication"], duration: "6 mois", addedHoursAgo: 67, expiresInDays: 26, positionsTotal: 2, positionsRemaining: 2, salary: "À préciser", verified: false, description: "Alternez les apprentissages en entreprise avec des activités de soutien aux équipes commerciales.", responsibilities: ["Préparer des supports commerciaux.", "Mettre à jour le suivi des prospects.", "Participer à des activités de communication."], requirements: "Formation commerciale en cours. Curiosité, organisation et bonne communication." },
   { id: "dev-frontend", title: "Développeur·se front-end junior", company: "Pixel Nsi", initials: "PN", logo: "green", city: "À distance", kind: "emploi", category: "Technologie", tags: ["JavaScript", "React"], duration: "CDI", addedHoursAgo: 76, expiresInDays: 15, positionsTotal: 2, positionsRemaining: 1, salary: "Selon le profil", verified: false, description: "Participez à l'évolution d'interfaces web au sein d'une petite équipe technique distribuée.", responsibilities: ["Développer des composants d'interface.", "Corriger les anomalies signalées.", "Participer aux revues de code."], requirements: "Projets concrets en JavaScript. Connaissances de React appréciées. Capacité à travailler en équipe à distance." },
+{ id: "stage-bamenda", title: "Stagiaire en communication", company: "Grassland Media", initials: "GM", logo: "blue", city: "Bamenda", kind: "stage", category: "Communication", tags: ["Rédaction", "Médias"], duration: "3 mois", addedHoursAgo: 12, expiresInDays: 14, positionsTotal: 1, positionsRemaining: 1, salary: "Indemnité à discuter", verified: false, description: "Participez à la préparation de contenus et au suivi des communications d'une équipe locale.", responsibilities: ["Rédiger de courts contenus.", "Préparer un calendrier de publications."], requirements: "Études en communication ou journalisme. Bonne expression écrite." },
+{ id: "emploi-bafoussam", title: "Assistant·e comptable", company: "Noun Gestion", initials: "NG", logo: "peach", city: "Bafoussam", kind: "emploi", category: "Finance", tags: ["Comptabilité", "Excel"], duration: "CDI", addedHoursAgo: 19, expiresInDays: 18, positionsTotal: 1, positionsRemaining: 1, salary: "Selon le profil", verified: false, description: "Appuyez l'équipe dans la tenue des opérations comptables et le suivi des dossiers clients.", responsibilities: ["Saisir et classer les pièces.", "Préparer des tableaux de suivi."], requirements: "Formation en comptabilité ou gestion. Maîtrise des tableurs." },
+{ id: "stage-bertoua", title: "Stagiaire en gestion de projet", company: "Lom & Partenaires", initials: "LP", logo: "yellow", city: "Bertoua", kind: "stage", category: "Gestion", tags: ["Organisation", "Suivi"], duration: "4 mois", addedHoursAgo: 22, expiresInDays: 16, positionsTotal: 2, positionsRemaining: 2, salary: "À préciser", verified: false, description: "Contribuez à la coordination et au suivi d'activités au sein d'une équipe de projet.", responsibilities: ["Mettre à jour des plannings.", "Préparer des comptes rendus."], requirements: "Étudiant·e en gestion, administration ou domaine connexe." },
+{ id: "emploi-buea", title: "Assistant·e support informatique", company: "Mount Fako Tech", initials: "MF", logo: "teal", city: "Buea", kind: "emploi", category: "Technologie", tags: ["Informatique", "Support"], duration: "CDD", addedHoursAgo: 28, expiresInDays: 20, positionsTotal: 1, positionsRemaining: 1, salary: "Selon le profil", verified: false, description: "Aidez les utilisateurs et participez à la maintenance des outils numériques de l'équipe.", responsibilities: ["Répondre aux demandes de support.", "Documenter les solutions apportées."], requirements: "Formation en informatique et bonnes capacités de communication." },
+{ id: "stage-dschang", title: "Assistant·e recherche agricole", company: "Terroir Innovation", initials: "TI", logo: "green", city: "Dschang", kind: "stage", category: "Agriculture", tags: ["Recherche", "Collecte de données"], duration: "3 mois", addedHoursAgo: 31, expiresInDays: 12, positionsTotal: 1, positionsRemaining: 1, salary: "Indemnité à discuter", verified: false, description: "Participez à la collecte et à l'organisation de données pour des projets agricoles locaux.", responsibilities: ["Collecter des informations sur le terrain.", "Organiser les données recueillies."], requirements: "Étudiant·e en agronomie, sciences ou statistiques." },
+{ id: "emploi-ebolowa", title: "Chargé·e de clientèle junior", company: "Mvila Services", initials: "MS", logo: "pink", city: "Ebolowa", kind: "emploi", category: "Commerce", tags: ["Relation client", "Accueil"], duration: "CDI", addedHoursAgo: 36, expiresInDays: 21, positionsTotal: 1, positionsRemaining: 1, salary: "À préciser", verified: false, description: "Accueillez les clients et accompagnez-les dans leurs demandes de services.", responsibilities: ["Renseigner les clients.", "Assurer le suivi des demandes."], requirements: "Formation commerciale ou administrative. Sens de l'écoute." },
+{ id: "stage-garoua", title: "Stagiaire en logistique", company: "Bénoué Transit", initials: "BT", logo: "slate", city: "Garoua", kind: "stage", category: "Logistique", tags: ["Stocks", "Organisation"], duration: "3 mois", addedHoursAgo: 40, expiresInDays: 15, positionsTotal: 2, positionsRemaining: 2, salary: "À préciser", verified: false, description: "Découvrez la gestion des stocks et le suivi des opérations logistiques.", responsibilities: ["Mettre à jour les registres de stock.", "Aider à planifier les livraisons."], requirements: "Étudiant·e en logistique, transport ou gestion." },
+{ id: "stage-kribi", title: "Assistant·e accueil touristique", company: "Océan Écotourisme", initials: "OE", logo: "teal", city: "Kribi", kind: "stage", category: "Tourisme", tags: ["Accueil", "Tourisme"], duration: "4 mois", addedHoursAgo: 45, expiresInDays: 17, positionsTotal: 1, positionsRemaining: 1, salary: "Indemnité à discuter", verified: false, description: "Contribuez à l'accueil des visiteurs et à la préparation d'activités touristiques.", responsibilities: ["Informer les visiteurs.", "Aider à organiser les activités."], requirements: "Formation en tourisme, hôtellerie ou communication." },
+{ id: "emploi-limbe", title: "Assistant·e opérations portuaires", company: "Littoral Logistique", initials: "LL", logo: "blue", city: "Limbe", kind: "emploi", category: "Logistique", tags: ["Opérations", "Coordination"], duration: "CDD", addedHoursAgo: 51, expiresInDays: 19, positionsTotal: 1, positionsRemaining: 1, salary: "Selon le profil", verified: false, description: "Appuyez la coordination quotidienne des activités et la mise à jour des dossiers opérationnels.", responsibilities: ["Suivre les dossiers d'opération.", "Coordonner les échanges avec les équipes."], requirements: "Formation en logistique ou gestion. Rigueur et organisation." },
+{ id: "stage-maroua", title: "Stagiaire en développement communautaire", company: "Sahel Actions", initials: "SA", logo: "yellow", city: "Maroua", kind: "stage", category: "Développement", tags: ["Terrain", "Enquête"], duration: "3 mois", addedHoursAgo: 58, expiresInDays: 13, positionsTotal: 2, positionsRemaining: 2, salary: "À préciser", verified: false, description: "Participez au suivi d'activités communautaires et à la collecte de retours de terrain.", responsibilities: ["Appuyer les activités terrain.", "Compiler les retours des participants."], requirements: "Étudiant·e en sciences sociales, développement ou domaine connexe." },
+{ id: "emploi-ngaoundere", title: "Assistant·e administratif·ve", company: "Vina Conseil", initials: "VC", logo: "lilac", city: "Ngaoundéré", kind: "emploi", category: "Administration", tags: ["Bureautique", "Organisation"], duration: "CDD", addedHoursAgo: 63, expiresInDays: 22, positionsTotal: 1, positionsRemaining: 1, salary: "À préciser", verified: false, description: "Assurez le suivi administratif et contribuez à la bonne organisation du bureau.", responsibilities: ["Classer les documents.", "Planifier les rendez-vous."], requirements: "Formation en secrétariat, gestion ou administration." },
 ].map((job) => ({
   ...job,
   isDemo: true,
@@ -41,6 +54,81 @@ const viewTitles = {
   alternance: ["L'alternance, autrement", "Apprenez un métier tout en gagnant de l'expérience."],
   saved: ["Vos offres enregistrées", "Gardez vos opportunités préférées à portée de main."],
   applied: ["Vos candidatures", "Suivez ici les offres pour lesquelles vous vous êtes positionné·e."],
+};
+
+const demoStudents = [
+  { id: "demo-student-a", name: "Amina N.", city: "Douala", role: "Étudiante en informatique", roleEn: "Computer science student", skills: "Développement web, JavaScript, bases de données", skillsEn: "Web development, JavaScript, databases" },
+  { id: "demo-student-b", name: "Junior T.", city: "Yaoundé", role: "Étudiant en marketing digital", roleEn: "Digital marketing student", skills: "Communication, réseaux sociaux, création de contenu", skillsEn: "Communications, social media, content creation" },
+  { id: "demo-student-c", name: "Grâce M.", city: "Bafoussam", role: "Étudiante en comptabilité", roleEn: "Accounting student", skills: "Comptabilité, Excel, gestion financière", skillsEn: "Accounting, Excel, financial management" },
+];
+
+const translations = {
+  fr: {
+    settings: "Paramètres", language: "Langue", theme: "Thème", themeSystem: "Selon l'appareil", themeLight: "Clair", themeDark: "Sombre", themeGray: "Gris",
+    student: "Étudiant", employer: "Entreprise", login: "Connexion", discover: "Découvrir", forYou: "Pour vous", internships: "Stages", jobs: "Emplois",
+    workStudy: "Alternance", mySpace: "Mon espace", saved: "Enregistrés", myApplications: "Mes candidatures", dashboard: "Tableau de bord", myOffers: "Mes offres", home: "Accueil", allOffers: "Toutes mes propositions",
+    topSearchPlaceholder: "Métier, compétence ou entreprise", candidateEyebrow: "LA RENCONTRE QUI CHANGE TOUT", candidateTitle: "Votre prochain chapitre<br />commence <span>ici.</span>",
+    candidateIntro: "Les bonnes opportunités n'attendent pas. Trouvez celle qui vous ressemble.", heroSearchPlaceholder: "Ex. développeur, marketing, comptabilité...", search: "Rechercher", popular: "Populaires :",
+    recentlyUpdated: "MIS À JOUR RÉCEMMENT", jobsForYou: "Des opportunités pour vous", jobsDescription: "Des offres choisies pour votre prochain défi.", verifiedOnly: "Offres publiées après vérification",
+    all: "Tout voir", allCities: "Toutes les villes",
+    wholeCountry: "Tout le pays", noJobs: "Aucune opportunité pour l'instant", tryOtherSearch: "Essayez un autre mot-clé ou élargissez votre recherche.", viewAllJobs: "Voir toutes les offres",
+    jobDemoNotice: "Vous explorez une maquette interactive. Les offres affichées sont fictives et les actions restent dans votre navigateur.",
+    recruiterSpace: "ESPACE RECRUTEUR", employerTitle: "Les bons talents commencent par la <span>confiance.</span>",
+    employerIntro: "Vérifiez votre entreprise pour publier des offres consultables par les étudiants.", configureCompany: "Configurer mon entreprise",
+    beforePublishing: "AVANT LA PUBLICATION", verifyCompany: "Faites vérifier votre entreprise", verificationDescription: "Un e-mail professionnel, un site web et des coordonnées permettent à notre équipe de vérifier l'entreprise avant toute publication.",
+    startVerification: "Démarrer la vérification", offersRecorded: "Propositions enregistrées", pendingReview: "EN VÉRIFICATION", awaitingApproval: "En attente d'approbation",
+    positionsFilled: "POSTES POURVUS", reportedByEmployer: "Déclarés par l'entreprise", recruitmentTracking: "SUIVI DU RECRUTEMENT", proposeJob: "Proposer une offre",
+    emptyCompanyOffers: "Vos propositions et leurs statuts apparaîtront ici.",
+    profileIntroTitle: "Présentez-vous en quelques mots.", profileIntro: "Créez un profil de démonstration pour personnaliser votre expérience.",
+    displayName: "Nom affiché", city: "Ville", chooseCity: "Choisir une ville", other: "Autre", specialty: "Spécialité ou domaine", skills: "Compétences",
+    rolePlaceholder: "Ex. Étudiant en informatique", skillsPlaceholder: "Ex. Développement web, communication, Excel", verifyStudent: "Vérifier mon statut étudiant",
+    profileStorageNotice: "Les informations de profil sont conservées dans le stockage local. Les documents officiels ne sont jamais enregistrés dans cette maquette.", saveProfile: "Enregistrer mon profil",
+    requestHistory: "Demandes enregistrées", requestHistoryTo: "Demande pour",
+    studentShop: "Boutique étudiants", publicProfiles: "PROFILS PUBLICS", studentShopDescription: "Découvrez les profils qui ont choisi d'être visibles et contactez les talents adaptés à vos besoins.",
+    searchStudents: "Rechercher un profil", searchStudentsPlaceholder: "Compétence, domaine ou ville…", noPublicProfiles: "Aucun profil public trouvé", tryAnotherSearch: "Essayez une autre recherche.",
+    shopDemoNotice: "Les profils exemples sont fictifs. Les demandes restent enregistrées uniquement sur cet appareil et ne sont pas envoyées aux étudiants.",
+    profileVisibility: "Visibilité du profil", privateProfile: "Privé — visible uniquement par vous", publicProfile: "Public — visible dans la boutique employeur",
+    visibilityHint: "Votre profil est privé par défaut. Vous pouvez changer ce choix à tout moment.", recruitmentRequest: "DEMANDE DE RECRUTEMENT", contactStudent: "Contacter ce profil",
+    opportunityType: "Type de besoin", job: "Emploi", internship: "Stage", requestMessage: "Message", requestMessagePlaceholder: "Présentez brièvement votre besoin…",
+    requestDemoNotice: "Maquette : la demande sera conservée localement et ne sera pas transmise à l'étudiant.", sendRequest: "Enregistrer la demande",
+    demoProfile: "Profil exemple", requestSent: "Demande enregistrée", requestStudent: "Faire une demande", publicLabel: "Public", privateLabel: "Privé",
+    profileNameFallback: "Profil étudiant", noProfileSkills: "Compétences non précisées", requestSaved: "Demande enregistrée sur cet appareil ; elle n'a pas été envoyée.",
+    missingProfile: "Renseignez au moins votre nom et votre spécialité avant de rendre votre profil public.", requestRequired: "Choisissez un type de besoin et saisissez un message.",
+    employerNav: "Navigation entreprise", mobileHome: "Accueil", mobileOffers: "Mes offres", mobileStudents: "Étudiants", mobileVerify: "Vérification", mobilePublish: "Publier",
+  },
+  en: {
+    settings: "Settings", language: "Language", theme: "Theme", themeSystem: "Use device setting", themeLight: "Light", themeDark: "Dark", themeGray: "Gray",
+    student: "Student", employer: "Employer", login: "Sign in", discover: "Discover", forYou: "For you", internships: "Internships", jobs: "Jobs",
+    workStudy: "Work-study", mySpace: "My space", saved: "Saved", myApplications: "My applications", dashboard: "Dashboard", myOffers: "My jobs", home: "Home", allOffers: "All my listings",
+    topSearchPlaceholder: "Job, skill, or company", candidateEyebrow: "THE CONNECTION THAT CHANGES EVERYTHING", candidateTitle: "Your next chapter<br />starts <span>here.</span>",
+    candidateIntro: "Great opportunities don't wait. Find the one that's right for you.", heroSearchPlaceholder: "e.g. developer, marketing, accounting...", search: "Search", popular: "Popular:",
+    recentlyUpdated: "RECENTLY UPDATED", jobsForYou: "Opportunities for you", jobsDescription: "Hand-picked listings for your next challenge.", verifiedOnly: "Listings published after review",
+    all: "View all", allCities: "All cities",
+    wholeCountry: "All locations", noJobs: "No opportunities right now", tryOtherSearch: "Try a different keyword or broaden your search.", viewAllJobs: "View all listings",
+    jobDemoNotice: "You are exploring an interactive demo. Listings are fictional and actions stay in your browser.",
+    recruiterSpace: "EMPLOYER WORKSPACE", employerTitle: "Great talent starts with <span>trust.</span>",
+    employerIntro: "Verify your company to publish listings students can browse.", configureCompany: "Set up my company",
+    beforePublishing: "BEFORE YOU PUBLISH", verifyCompany: "Verify your company", verificationDescription: "A business email, website, and contact details help our team verify your company before publication.",
+    startVerification: "Start verification", offersRecorded: "Listings recorded", pendingReview: "UNDER REVIEW", awaitingApproval: "Awaiting approval",
+    positionsFilled: "POSITIONS FILLED", reportedByEmployer: "Reported by the employer", recruitmentTracking: "RECRUITMENT TRACKING", proposeJob: "Post a listing",
+    emptyCompanyOffers: "Your listings and their statuses will appear here.",
+    profileIntroTitle: "Introduce yourself.", profileIntro: "Create a demo profile to personalize your experience.",
+    displayName: "Display name", city: "City", chooseCity: "Choose a city", other: "Other", specialty: "Specialization or field", skills: "Skills",
+    rolePlaceholder: "e.g. Computer science student", skillsPlaceholder: "e.g. Web development, communications, Excel", verifyStudent: "Verify my student status",
+    profileStorageNotice: "Profile information is stored locally. Official documents are never saved in this demo.", saveProfile: "Save my profile",
+    requestHistory: "Saved requests", requestHistoryTo: "Request for",
+    studentShop: "Student directory", publicProfiles: "PUBLIC PROFILES", studentShopDescription: "Browse profiles that students chose to make public and contact talent that matches your needs.",
+    searchStudents: "Search profiles", searchStudentsPlaceholder: "Skill, field, or city…", noPublicProfiles: "No public profiles found", tryAnotherSearch: "Try a different search.",
+    shopDemoNotice: "Sample profiles are fictional. Requests are stored only on this device and are not sent to students.",
+    profileVisibility: "Profile visibility", privateProfile: "Private — visible only to you", publicProfile: "Public — visible in the employer directory",
+    visibilityHint: "Your profile is private by default. You can change this at any time.", recruitmentRequest: "RECRUITMENT REQUEST", contactStudent: "Contact this profile",
+    opportunityType: "Opportunity type", job: "Job", internship: "Internship", requestMessage: "Message", requestMessagePlaceholder: "Briefly describe your hiring need…",
+    requestDemoNotice: "Demo: the request will be saved locally and will not be sent to the student.", sendRequest: "Save request",
+    demoProfile: "Sample profile", requestSent: "Request saved", requestStudent: "Send a request", publicLabel: "Public", privateLabel: "Private",
+    profileNameFallback: "Student profile", noProfileSkills: "Skills not specified", requestSaved: "Request saved on this device; it was not sent.",
+    missingProfile: "Add at least your name and specialization before making your profile public.", requestRequired: "Choose an opportunity type and enter a message.",
+    employerNav: "Employer navigation", mobileHome: "Home", mobileOffers: "My jobs", mobileStudents: "Students", mobileVerify: "Verification", mobilePublish: "Post",
+  },
 };
 
 function readStorage(key, fallback) {
@@ -81,6 +169,8 @@ const state = {
   companyJobs: readStorage(STORAGE_KEYS.companyJobs, []),
   positions: readStorage(STORAGE_KEYS.positions, {}),
   notifications: readStorage(STORAGE_KEYS.notifications, { candidate: [], employer: [] }),
+  settings: readStorage(STORAGE_KEYS.settings, { language: "fr", theme: "system" }),
+  companyRequests: readStorage(STORAGE_KEYS.companyRequests, []),
   activeJobId: null,
   hireJobId: null,
 };
@@ -101,6 +191,145 @@ function escapeHTML(value) {
   })[character]);
 }
 
+function currentLanguage() {
+  return state.settings.language === "en" ? "en" : "fr";
+}
+
+function text(key) {
+  return translations[currentLanguage()][key] ?? translations.fr[key] ?? key;
+}
+
+function localizedViewTitle(view) {
+  if (currentLanguage() === "en") {
+    return {
+      all: "Opportunities for you",
+      stage: "Internships to explore",
+      emploi: "Jobs to explore",
+      alternance: "Work-study opportunities",
+      saved: "Your saved listings",
+      applied: "Your applications",
+    }[view] ?? "Opportunities for you";
+  }
+  return viewTitles[view]?.[0] ?? viewTitles.all[0];
+}
+
+function applySettings() {
+  const language = currentLanguage();
+  document.documentElement.lang = language;
+  const preference = ["light", "dark", "gray"].includes(state.settings.theme) ? state.settings.theme : "system";
+  document.body.dataset.theme = preference === "system"
+    ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+    : preference;
+  document.querySelector("#language-setting").value = language;
+  document.querySelector("#theme-setting").value = preference;
+  document.querySelectorAll("[data-i18n]").forEach((element) => {
+    const translated = text(element.dataset.i18n);
+    const textNode = [...element.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+    if (textNode) textNode.textContent = ` ${translated} `;
+    else element.textContent = translated;
+  });
+  document.querySelectorAll("[data-i18n-html]").forEach((element) => {
+    element.innerHTML = text(element.dataset.i18nHtml);
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
+    element.placeholder = text(element.dataset.i18nPlaceholder);
+  });
+  document.querySelector('nav.employer-mobile-nav').setAttribute("aria-label", text("employerNav"));
+  document.querySelector(".settings-trigger").setAttribute("aria-label", text("settings"));
+  document.title = currentLanguage() === "en"
+    ? (state.mode === "employer" ? "Emploi Cam Employer — Recruiter workspace" : "Emploi Cam Student — Opportunities in Cameroon")
+    : (state.mode === "employer" ? "Emploi Cam Entreprise — Espace recruteur" : "Emploi Cam Étudiant — Opportunités au Cameroun");
+  renderJobs();
+  document.querySelector("#section-title [data-i18n='jobsForYou']").textContent = localizedViewTitle(state.view);
+  document.querySelector("#employer-offers-title").textContent = state.employerView === "offers" ? text("allOffers") : text("myOffers");
+  refreshVerificationText();
+  renderStudentProfiles();
+}
+
+function publicStudents() {
+  const ownProfile = state.profile.visibility === "public" && state.profile.name?.trim() && state.profile.role?.trim()
+    ? [{
+      id: "local-student-profile",
+      name: state.profile.name.trim(),
+      city: state.profile.city?.trim() || (currentLanguage() === "en" ? "Not specified" : "Non précisée"),
+      role: state.profile.role.trim(),
+      skills: state.profile.skills?.trim() || text("noProfileSkills"),
+      isDemo: false,
+    }]
+    : [];
+  return [
+    ...demoStudents.map((student) => ({ ...student, isDemo: true })),
+    ...ownProfile,
+  ];
+}
+
+function renderStudentProfiles() {
+  const list = document.querySelector("#student-profile-list");
+  if (!list) return;
+  const query = document.querySelector("#student-search").value.trim().toLocaleLowerCase(currentLanguage());
+  const profiles = publicStudents().filter((student) => !query
+    || [student.name, student.city, studentRole(student), studentSkills(student)].join(" ").toLocaleLowerCase(currentLanguage()).includes(query));
+  list.innerHTML = profiles.map((student) => {
+    const requested = state.companyRequests.some((request) => request.candidateId === student.id);
+    return `<article class="student-profile-card">
+      <div class="student-profile-heading"><span class="student-profile-avatar" aria-hidden="true">${escapeHTML(student.name.slice(0, 1).toLocaleUpperCase(currentLanguage()))}</span><div><h3>${escapeHTML(student.name || text("profileNameFallback"))}</h3><span>${escapeHTML(student.city)}</span></div></div>
+      <span class="student-profile-badge">${student.isDemo ? text("demoProfile") : text("publicLabel")}</span>
+      <p class="student-profile-role">${escapeHTML(studentRole(student))}</p>
+      <p class="student-profile-skills">${escapeHTML(studentSkills(student) || text("noProfileSkills"))}</p>
+      <button class="button ${requested ? "button-outline" : "button-dark"} button-full" type="button" data-request-student="${escapeHTML(student.id)}"${requested ? " disabled" : ""}>${requested ? text("requestSent") : text("requestStudent")}</button>
+    </article>`;
+  }).join("");
+  document.querySelector("#student-empty-state").hidden = profiles.length > 0;
+  const requestHistory = document.querySelector("#student-request-history");
+  requestHistory.hidden = state.companyRequests.length === 0;
+  document.querySelector("#student-request-list").innerHTML = state.companyRequests.map((request) => `
+    <article class="student-request-row">
+      <div><strong>${text("requestHistoryTo")} ${escapeHTML(request.candidateName || text("profileNameFallback"))}</strong><span>${escapeHTML(request.companyName || text("employer"))} · ${escapeHTML(kindLabel(request.kind))}</span></div>
+      <time datetime="${escapeHTML(request.createdAt)}">${escapeHTML(formatDate(request.createdAt, { dateStyle: "medium" }))}</time>
+      <p>${escapeHTML(request.message)}</p>
+    </article>`).join("");
+}
+
+function refreshVerificationText() {
+  const english = currentLanguage() === "en";
+  const studentStatus = state.studentVerification.status;
+  document.querySelector("#student-verification-status").textContent = studentStatus === "pending_review"
+    ? (english ? "Awaiting review by an administrator." : "En attente de vérification par un agent.")
+    : studentStatus === "verified"
+      ? (english ? "Student status verified." : "Statut vérifié.")
+      : (english ? "Unverified account: real applications will remain unavailable." : "Compte non vérifié : les candidatures réelles resteront bloquées.");
+  document.querySelector(".verification-link").textContent = studentStatus === "pending_review"
+    ? (english ? "View pending request ↗" : "Voir ma demande en attente ↗")
+    : (english ? "Verify my student status ↗" : "Vérifier mon statut étudiant ↗");
+
+  const companyStatus = state.companyProfile.status ?? "unverified";
+  document.querySelector("#company-verification-summary").textContent = companyStatus === "pending_review"
+    ? (english ? "Verification request pending." : "Demande en attente de vérification.")
+    : companyStatus === "verified"
+      ? (english ? "Company verified." : "Entreprise vérifiée.")
+      : (english ? "Complete before publishing." : "À compléter avant la publication.");
+  document.querySelector("#company-verification-detail").textContent = companyStatus === "pending_review"
+    ? (english ? "Your request is awaiting a human review. Verification is not yet confirmed." : "Votre demande est en attente d'un contrôle humain. La vérification n'est pas encore confirmée.")
+    : companyStatus === "verified"
+      ? (english ? "Company verified by an authorized reviewer." : "Entreprise vérifiée par un agent habilité.")
+      : (english ? "Complete your profile and submit supporting documents for review." : "Complétez le profil et soumettez les justificatifs au service de vérification.");
+}
+
+function studentRole(student) {
+  return currentLanguage() === "en" && student.roleEn ? student.roleEn : student.role;
+}
+
+function studentSkills(student) {
+  return currentLanguage() === "en" && student.skillsEn ? student.skillsEn : student.skills;
+}
+
+function updateSettings(key, value) {
+  const updated = { ...state.settings, [key]: value };
+  if (!writeStorage(STORAGE_KEYS.settings, updated)) return;
+  state.settings = updated;
+  applySettings();
+}
+
 function allCandidateJobs() {
   return [...demoJobs, ...state.companyJobs.filter((job) => job.status === "approved")];
 }
@@ -110,6 +339,7 @@ function companyJobs() {
 }
 
 function kindLabel(kind) {
+  if (currentLanguage() === "en") return { stage: "Internship", emploi: "Job", alternance: "Work-study" }[kind] ?? "Listing";
   return { stage: "Stage", emploi: "Emploi", alternance: "Alternance" }[kind] ?? "Offre";
 }
 
@@ -123,8 +353,8 @@ function jobPositionState(job) {
 
 function formatDate(value, options = { dateStyle: "long" }) {
   const date = new Date(value);
-  if (!Number.isFinite(date.getTime())) return "Date à confirmer";
-  return new Intl.DateTimeFormat("fr-FR", { timeZone: "Africa/Douala", ...options }).format(date);
+  if (!Number.isFinite(date.getTime())) return currentLanguage() === "en" ? "Date to be confirmed" : "Date à confirmer";
+  return new Intl.DateTimeFormat(currentLanguage() === "en" ? "en-GB" : "fr-FR", { timeZone: "Africa/Douala", ...options }).format(date);
 }
 
 function safeHttpUrl(value) {
@@ -138,12 +368,17 @@ function safeHttpUrl(value) {
 
 function countdownText(value) {
   const remaining = new Date(value).getTime() - Date.now();
-  if (!Number.isFinite(remaining) || remaining <= 0) return "Offre expirée";
+  if (!Number.isFinite(remaining) || remaining <= 0) return currentLanguage() === "en" ? "Listing expired" : "Offre expirée";
   const seconds = Math.floor(remaining / 1000);
   const daysLeft = Math.floor(seconds / 86400);
   const hours = Math.floor((seconds % 86400) / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
   const secs = seconds % 60;
+  if (currentLanguage() === "en") {
+    if (daysLeft > 0) return `Expires in ${daysLeft} d ${hours} h ${minutes} min ${secs} sec`;
+    if (hours > 0) return `Expires in ${hours} h ${minutes} min ${secs} sec`;
+    return `Expires in ${minutes} min ${String(secs).padStart(2, "0")} sec`;
+  }
   if (daysLeft > 0) return `Expire dans ${daysLeft} j ${hours} h ${minutes} min ${secs} s`;
   if (hours > 0) return `Expire dans ${hours} h ${minutes} min ${secs} s`;
   return `Expire dans ${minutes} min ${String(secs).padStart(2, "0")} s`;
@@ -158,7 +393,13 @@ function jobCard(job) {
   const isApplied = state.applied.some((application) => application.id === job.id);
   const positions = jobPositionState(job);
   const expired = new Date(job.expiresAt).getTime() <= Date.now();
-  const companyLabel = job.isDemo ? "Exemple — identité non vérifiée" : job.verified ? "Entreprise vérifiée" : "En attente de vérification";
+  const companyLabel = currentLanguage() === "en"
+    ? (job.isDemo ? "Sample — identity unverified" : job.verified ? "Verified employer" : "Awaiting verification")
+    : (job.isDemo ? "Exemple — identité non vérifiée" : job.verified ? "Entreprise vérifiée" : "En attente de vérification");
+  const saveLabel = currentLanguage() === "en" ? (isSaved ? "Remove from saved" : "Save listing") : (isSaved ? "Retirer des favoris" : "Ajouter aux favoris");
+  const actionLabel = isApplied
+    ? (currentLanguage() === "en" ? "Application saved ✓" : "Candidature enregistrée ✓")
+    : (currentLanguage() === "en" ? "View listing →" : "Consulter l'offre →");
   return `
     <article class="job-card" data-job-card="${escapeHTML(job.id)}">
       <div class="job-card-top">
@@ -167,16 +408,16 @@ function jobCard(job) {
           <button class="job-title-link" type="button" data-open-offer="${escapeHTML(job.id)}"><span class="job-title" title="${escapeHTML(job.title)}">${escapeHTML(job.title)}</span></button>
           <span class="company-name">${escapeHTML(job.company)} · ${companyLabel}</span>
         </div>
-        <button class="bookmark-button${isSaved ? " is-saved" : ""}" type="button" data-save="${escapeHTML(job.id)}" aria-label="${isSaved ? "Retirer des favoris" : "Ajouter aux favoris"}" aria-pressed="${isSaved}">${bookmarkIcon()}</button>
+        <button class="bookmark-button${isSaved ? " is-saved" : ""}" type="button" data-save="${escapeHTML(job.id)}" aria-label="${escapeHTML(saveLabel)}" aria-pressed="${isSaved}">${bookmarkIcon()}</button>
       </div>
       <div class="job-meta">
         <span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16 8.3c0 4.2-6 9-6 9s-6-4.8-6-9a6 6 0 1 1 12 0Z" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="8" r="2" stroke="currentColor" stroke-width="1.5"/></svg>${escapeHTML(job.city)}</span>
         <span><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M10 6v4l2.5 1.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>${escapeHTML(job.duration ?? kindLabel(job.kind))}</span>
       </div>
       <div class="job-tags"><span class="job-tag kind-${escapeHTML(job.kind)}">${escapeHTML(kindLabel(job.kind))}</span><span class="job-tag">${escapeHTML(job.category)}</span>${(job.tags ?? []).slice(0, 2).map((tag) => `<span class="job-tag">${escapeHTML(tag)}</span>`).join("")}</div>
-      <div class="job-position-meta">${positions.remaining} poste${positions.remaining > 1 ? "s" : ""} restant${positions.remaining > 1 ? "s" : ""} · ajoutée le ${formatDate(job.addedAt, { day: "2-digit", month: "short", year: "numeric" })}</div>
+      <div class="job-position-meta">${currentLanguage() === "en" ? `${positions.remaining} position${positions.remaining === 1 ? "" : "s"} available · posted ${formatDate(job.addedAt, { day: "2-digit", month: "short", year: "numeric" })}` : `${positions.remaining} poste${positions.remaining > 1 ? "s" : ""} restant${positions.remaining > 1 ? "s" : ""} · ajoutée le ${formatDate(job.addedAt, { day: "2-digit", month: "short", year: "numeric" })}`}</div>
       <div class="job-expiry${expired ? " is-expired" : ""}" data-countdown="${escapeHTML(job.expiresAt)}">${countdownText(job.expiresAt)}</div>
-      <div class="job-footer"><span class="posted-time">${escapeHTML(formatDate(job.addedAt, { day: "2-digit", month: "short" }))}</span><button class="apply-button" type="button" data-open-offer="${escapeHTML(job.id)}">${isApplied ? "Candidature enregistrée ✓" : "Consulter l'offre →"}</button></div>
+      <div class="job-footer"><span class="posted-time">${escapeHTML(formatDate(job.addedAt, { day: "2-digit", month: "short" }))}</span><button class="apply-button" type="button" data-open-offer="${escapeHTML(job.id)}">${actionLabel}</button></div>
     </article>`;
 }
 
@@ -206,10 +447,17 @@ function renderJobs() {
   emptyState.hidden = jobs.length !== 0;
   const isDefault = state.view === "all" && state.kind === "all" && state.query === "" && state.location === "all";
   document.querySelector("#results-summary").textContent = isDefault
-    ? "Des offres fictives pour découvrir la plateforme. Elles ne constituent pas des annonces vérifiées."
-    : `${jobs.length} opportunité${jobs.length > 1 ? "s" : ""} trouvée${jobs.length > 1 ? "s" : ""}.`;
+    ? (currentLanguage() === "en" ? "Sample listings to explore the platform. They are not verified job postings." : "Des offres fictives pour découvrir la plateforme. Elles ne constituent pas des annonces vérifiées.")
+    : (currentLanguage() === "en" ? `${jobs.length} opportunit${jobs.length === 1 ? "y" : "ies"} found.` : `${jobs.length} opportunité${jobs.length > 1 ? "s" : ""} trouvée${jobs.length > 1 ? "s" : ""}.`);
   document.querySelector("#saved-count").textContent = String(state.saved.length);
+  document.querySelector('[data-kind="all"] .filter-count').textContent = String(allCandidateJobs().length);
   updateCountdowns();
+}
+
+function setLocation(location) {
+  state.location = location;
+  document.querySelector("#location-filter").value = location;
+  renderJobs();
 }
 
 function updateCountdowns() {
@@ -237,7 +485,7 @@ function setView(view) {
     if (active) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
   });
-  document.querySelector("#section-title").firstChild.textContent = `${viewTitles[state.view][0]} `;
+  document.querySelector("#section-title [data-i18n='jobsForYou']").textContent = localizedViewTitle(state.view);
   document.querySelectorAll("[data-kind]").forEach((button) => {
     const active = button.dataset.kind === state.kind;
     button.classList.toggle("is-selected", active);
@@ -320,6 +568,7 @@ function setMode(mode, { updateUrl = true } = {}) {
     renderCompanyDashboard();
   }
   updateNotificationBadge();
+  applySettings();
 }
 
 function syncPortal({ updateUrl = false } = {}) {
@@ -328,7 +577,7 @@ function syncPortal({ updateUrl = false } = {}) {
   portal.hidden = !state.authPage;
   app.hidden = state.authPage;
   document.querySelectorAll(".mobile-nav").forEach((navigation) => {
-    navigation.hidden = state.authPage;
+    navigation.hidden = state.authPage || navigation.dataset.space !== state.mode;
   });
   document.querySelectorAll("[data-portal-benefits]").forEach((section) => {
     section.hidden = section.dataset.portalBenefits !== state.mode;
@@ -439,17 +688,22 @@ function openRegistration(role) {
 }
 
 function setEmployerView(view) {
-  state.employerView = view === "offers" ? "offers" : "dashboard";
+  state.employerView = ["offers", "students"].includes(view) ? view : "dashboard";
   document.querySelectorAll("[data-employer-view]").forEach((button) => {
     const active = button.dataset.employerView === state.employerView;
     button.classList.toggle("is-active", active);
     if (active) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
   });
-  document.querySelector(".employer-welcome").hidden = state.employerView === "offers";
-  document.querySelector(".employer-verification-card").hidden = state.employerView === "offers";
-  document.querySelector(".employer-stats").hidden = state.employerView === "offers";
-  document.querySelector("#employer-offers-title").textContent = state.employerView === "offers" ? "Toutes mes propositions" : "Mes offres";
+  const isStudentsView = state.employerView === "students";
+  const isOffersView = state.employerView === "offers";
+  document.querySelector(".employer-welcome").hidden = isOffersView || isStudentsView;
+  document.querySelector(".employer-verification-card").hidden = isOffersView || isStudentsView;
+  document.querySelector(".employer-stats").hidden = isOffersView || isStudentsView;
+  document.querySelector(".employer-offers").hidden = isStudentsView;
+  document.querySelector("#employer-students").hidden = !isStudentsView;
+  document.querySelector("#employer-offers-title").textContent = state.employerView === "offers" ? text("allOffers") : text("myOffers");
+  if (isStudentsView) renderStudentProfiles();
   document.querySelector("#main-content").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
@@ -473,10 +727,7 @@ function syncProfile() {
   document.querySelector("#profile-progress-value").textContent = `${progress}%`;
   document.querySelector(".candidate-profile-progress .progress-track").setAttribute("aria-valuenow", String(progress));
   document.querySelector("#profile-progress-bar").style.width = `${progress}%`;
-  const status = state.studentVerification.status;
-  const statusText = status === "pending_review" ? "En attente de vérification par un agent." : status === "verified" ? "Statut vérifié." : "Compte non vérifié : les candidatures réelles resteront bloquées.";
-  document.querySelector("#student-verification-status").textContent = statusText;
-  document.querySelector(".verification-link").textContent = status === "pending_review" ? "Voir ma demande en attente ↗" : "Vérifier mon statut étudiant ↗";
+  refreshVerificationText();
   const formStatus = document.querySelector("#student-verification-form");
   if (formStatus.elements.school) formStatus.elements.school.value = state.studentVerification.school ?? "";
   if (formStatus.elements.phone) formStatus.elements.phone.value = state.studentVerification.phone ?? "";
@@ -488,17 +739,66 @@ function syncProfileForm() {
     const field = form.elements.namedItem(key);
     if (field && typeof value === "string") field.value = value;
   });
+  form.elements.visibility.value = state.profile.visibility === "public" ? "public" : "private";
 }
 
 function saveProfile(event) {
   event.preventDefault();
   const profile = Object.fromEntries(new FormData(event.currentTarget).entries());
+  if (profile.visibility === "public" && (!String(profile.name).trim() || !String(profile.role).trim())) {
+    showToast(text("missingProfile"));
+    return;
+  }
   if (writeStorage(STORAGE_KEYS.profile, profile)) {
     state.profile = profile;
     syncProfile();
+    renderStudentProfiles();
     event.currentTarget.closest("dialog").close();
-    showToast("Votre profil étudiant est enregistré sur cet appareil.");
+    showToast(currentLanguage() === "en" ? "Your student profile was saved on this device." : "Votre profil étudiant est enregistré sur cet appareil.");
   }
+}
+
+function openStudentRequest(candidateId) {
+  const candidate = publicStudents().find((student) => student.id === candidateId);
+  if (!candidate || state.companyRequests.some((request) => request.candidateId === candidateId)) return;
+  const form = document.querySelector("#student-request-form");
+  form.reset();
+  form.elements.candidateId.value = candidate.id;
+  document.querySelector("#student-request-candidate").textContent = `${candidate.name} · ${studentRole(candidate)} · ${candidate.city}`;
+  openDialog("student-request-dialog");
+}
+
+function saveStudentRequest(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  if (!form.reportValidity()) return;
+  const values = Object.fromEntries(new FormData(form).entries());
+  const candidate = publicStudents().find((student) => student.id === values.candidateId);
+  if (!candidate || state.companyRequests.some((request) => request.candidateId === candidate.id)) {
+    form.closest("dialog").close();
+    renderStudentProfiles();
+    return;
+  }
+  const request = {
+    id: `request-${crypto.randomUUID?.() ?? Date.now()}`,
+    candidateId: candidate.id,
+    candidateName: candidate.name,
+    companyName: state.companyProfile.name?.trim() || (currentLanguage() === "en" ? "My company" : "Mon entreprise"),
+    kind: String(values.kind),
+    message: String(values.message).trim(),
+    createdAt: new Date().toISOString(),
+  };
+  const updated = [request, ...state.companyRequests];
+  if (!writeStorage(STORAGE_KEYS.companyRequests, updated)) return;
+  state.companyRequests = updated;
+  form.closest("dialog").close();
+  if (candidate.id === "local-student-profile") {
+    notify("candidate", currentLanguage() === "en" ? "New employer request" : "Nouvelle demande d'un employeur", currentLanguage() === "en"
+      ? `A ${request.kind === "stage" ? "internship" : "job"} request was recorded for your profile. This demo did not send it.`
+      : `Une demande de ${request.kind === "stage" ? "stage" : "emploi"} a été enregistrée pour votre profil. Cette maquette ne l'a pas envoyée.`);
+  }
+  renderStudentProfiles();
+  showToast(text("requestSaved"));
 }
 
 function submitStudentVerification(event) {
@@ -539,18 +839,15 @@ function syncCompanyProfile() {
   document.querySelector("#company-header-name").textContent = displayName;
   document.querySelector("#company-header-avatar").textContent = profile.name?.trim()?.charAt(0).toLocaleUpperCase("fr") || "E";
   const status = profile.status ?? "unverified";
-  const statusText = status === "pending_review"
-    ? "Votre demande est en attente d'un contrôle humain. La vérification n'est pas encore confirmée."
-    : status === "verified" ? "Entreprise vérifiée par un agent habilité."
-      : "Complétez le profil et soumettez les justificatifs au service de vérification.";
-  document.querySelector("#company-verification-summary").textContent = status === "pending_review" ? "Demande en attente de vérification." : status === "verified" ? "Entreprise vérifiée." : "À compléter avant la publication.";
-  document.querySelector("#company-verification-detail").textContent = statusText;
+  refreshVerificationText();
   const form = document.querySelector("#company-verification-form");
   for (const [key, value] of Object.entries(profile)) {
     const field = form.elements.namedItem(key);
     if (field && typeof value === "string") field.value = value;
   }
-  document.querySelector("#company-verification-form-status").textContent = status === "pending_review" ? "Statut : demande envoyée, vérification en attente." : status === "verified" ? "Statut : entreprise vérifiée." : "";
+  document.querySelector("#company-verification-form-status").textContent = currentLanguage() === "en"
+    ? (status === "pending_review" ? "Status: request submitted, verification pending." : status === "verified" ? "Status: company verified." : "")
+    : (status === "pending_review" ? "Statut : demande envoyée, vérification en attente." : status === "verified" ? "Statut : entreprise vérifiée." : "");
 }
 
 function submitCompanyVerification(event) {
@@ -865,8 +1162,7 @@ document.querySelectorAll("[data-kind]").forEach((button) => {
 });
 
 document.querySelector("#location-filter").addEventListener("change", (event) => {
-  state.location = event.currentTarget.value;
-  renderJobs();
+  setLocation(event.currentTarget.value);
 });
 
 document.querySelector("#top-search").addEventListener("submit", (event) => {
@@ -900,13 +1196,72 @@ document.querySelector("#detail-apply-button").addEventListener("click", openApp
 document.querySelector("#profile-form").addEventListener("submit", saveProfile);
 document.querySelector("#student-verification-form").addEventListener("submit", submitStudentVerification);
 document.querySelector("#company-verification-form").addEventListener("submit", submitCompanyVerification);
+document.querySelector("#student-request-form").addEventListener("submit", saveStudentRequest);
 document.querySelector("#apply-form").addEventListener("submit", saveApplication);
 document.querySelector("#publish-form").addEventListener("submit", publishJob);
 document.querySelector("#hire-form").addEventListener("submit", confirmHiring);
 
+document.querySelector("#felfer-request-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  if (!form.reportValidity()) return;
+
+  const feedback = document.querySelector("#felfer-request-feedback");
+  const submitButton = form.querySelector('button[type="submit"]');
+  const values = Object.fromEntries(new FormData(form));
+  submitButton.disabled = true;
+  feedback.hidden = false;
+  feedback.textContent = "Envoi de la demande à FELFER SARL…";
+
+  try {
+    const response = await fetch("/.netlify/functions/felfer-submissions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...values, consent: form.elements.consent.checked }),
+    });
+    const contentType = response.headers.get("content-type") || "";
+    let result = {};
+    if (contentType.includes("application/json")) {
+      result = await response.json();
+    } else {
+      const pageText = await response.text();
+      if (response.status === 501 || response.status === 404 || pageText.trim().startsWith("<")) {
+        throw new Error("Le proxy sécurisé est disponible après déploiement Netlify. Utilisez le serveur Netlify ou le site officiel FELFER SARL.");
+      }
+      throw new Error("Réponse invalide du serveur FELFER SARL.");
+    }
+    if (!response.ok) throw new Error(result.error || "La demande n'a pas pu être envoyée.");
+    form.reset();
+    feedback.textContent = result.message;
+  } catch (error) {
+    feedback.textContent = error instanceof TypeError
+      ? "Le proxy sécurisé est disponible après déploiement Netlify. Vous pouvez aussi utiliser le site officiel FELFER SARL."
+      : error.message;
+  } finally {
+    submitButton.disabled = false;
+  }
+});
+
 document.querySelector("#company-offer-list").addEventListener("click", (event) => {
   const hireButton = event.target.closest("[data-hire]");
   if (hireButton && !hireButton.disabled) createOfferFromHireButton(hireButton.dataset.hire);
+});
+
+document.querySelector("#student-profile-list").addEventListener("click", (event) => {
+  const requestButton = event.target.closest("[data-request-student]");
+  if (requestButton && !requestButton.disabled) openStudentRequest(requestButton.dataset.requestStudent);
+});
+
+document.querySelector("#student-search").addEventListener("input", renderStudentProfiles);
+document.querySelector("#language-setting").addEventListener("change", (event) => {
+  updateSettings("language", event.currentTarget.value === "en" ? "en" : "fr");
+});
+document.querySelector("#theme-setting").addEventListener("change", (event) => {
+  const theme = ["system", "light", "dark", "gray"].includes(event.currentTarget.value) ? event.currentTarget.value : "system";
+  updateSettings("theme", theme);
+});
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+  if (state.settings.theme === "system") applySettings();
 });
 
 document.addEventListener("click", (event) => {
@@ -915,6 +1270,8 @@ document.addEventListener("click", (event) => {
     syncProfileForm();
     syncProfile();
     openDialog("profile-dialog");
+  } else if (action === "felfer-request") {
+    openDialog("felfer-request-dialog");
   } else if (action === "company-profile") {
     syncCompanyProfile();
     openDialog("company-verification-dialog");
@@ -935,9 +1292,8 @@ document.addEventListener("click", (event) => {
   } else if (action === "reset-filters") {
     state.view = "all";
     state.kind = "all";
-    state.location = "all";
+    setLocation("all");
     setQuery("");
-    document.querySelector("#location-filter").value = "all";
     setView("all");
   }
 });
@@ -987,10 +1343,20 @@ window.addEventListener("storage", (event) => {
   if (event.key === STORAGE_KEYS.saved) state.saved = readStorage(STORAGE_KEYS.saved, []);
   if (event.key === STORAGE_KEYS.applied) state.applied = readStorage(STORAGE_KEYS.applied, []);
   if (event.key === STORAGE_KEYS.companyProfile) state.companyProfile = readStorage(STORAGE_KEYS.companyProfile, { status: "unverified" });
+  if (event.key === STORAGE_KEYS.profile) state.profile = readStorage(STORAGE_KEYS.profile, {});
   if (event.key === STORAGE_KEYS.companyJobs) state.companyJobs = readStorage(STORAGE_KEYS.companyJobs, []);
+  if (event.key === STORAGE_KEYS.companyRequests) state.companyRequests = readStorage(STORAGE_KEYS.companyRequests, []);
   if (event.key === STORAGE_KEYS.positions) state.positions = readStorage(STORAGE_KEYS.positions, {});
   if (event.key === STORAGE_KEYS.notifications) state.notifications = readStorage(STORAGE_KEYS.notifications, { candidate: [], employer: [] });
+  if (event.key === STORAGE_KEYS.settings) {
+    state.settings = readStorage(STORAGE_KEYS.settings, { language: "fr", theme: "system" });
+    applySettings();
+  }
   if (renderCandidate) renderJobs();
+  if (event.key === STORAGE_KEYS.profile || event.key === STORAGE_KEYS.companyRequests) {
+    syncProfile();
+    renderStudentProfiles();
+  }
   renderCompanyDashboard();
   syncCompanyProfile();
   updateNotificationBadge();

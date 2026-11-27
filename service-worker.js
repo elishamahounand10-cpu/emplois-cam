@@ -1,12 +1,13 @@
-const CACHE_NAME = "emploi-cam-shell-v1";
+const CACHE_NAME = "emploi-cam-shell-v7";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css",
-  "./app.js",
+  "./styles.css?v=4",
+  "./app.js?v=4",
   "./manifest.webmanifest",
   "./entreprise.webmanifest",
   "./assets/icon.svg",
+  "./assets/cameroon-map.svg",
   "./assets/cameroon-skyline.svg",
 ];
 

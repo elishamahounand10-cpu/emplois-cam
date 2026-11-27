@@ -11,8 +11,8 @@
     <title>Emploi Cam — Le prochain chapitre commence ici</title>
     <link rel="icon" href="./assets/icon.svg" type="image/svg+xml" />
     <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="stylesheet" href="./styles.css" />
-    <script src="./app.js" defer></script>
+    <link rel="stylesheet" href="./styles.css?v=6" />
+    <script src="./app.js?v=6" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Aller au contenu</a>
@@ -34,8 +34,8 @@
           <a href="#portal-footer">Aide &amp; contact</a>
         </nav>
         <nav class="mode-switch portal-mode-switch" aria-label="Choisir votre espace">
-          <button type="button" class="mode-button is-active" data-mode="candidate" aria-pressed="true">Étudiant</button>
-          <button type="button" class="mode-button" data-mode="employer" aria-pressed="false">Entreprise</button>
+          <button type="button" class="mode-button is-active" data-mode="candidate" aria-pressed="true" data-i18n="student">Étudiant</button>
+          <button type="button" class="mode-button" data-mode="employer" aria-pressed="false" data-i18n="employer">Entreprise</button>
         </nav>
       </header>
 
@@ -152,17 +152,17 @@
             <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8" />
             <path d="m16 16 4 4" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" />
           </svg>
-          <input id="top-query" name="query" placeholder="Métier, compétence ou entreprise" />
+          <input id="top-query" name="query" placeholder="Métier, compétence ou entreprise" data-i18n-placeholder="topSearchPlaceholder" />
           <kbd>/</kbd>
         </form>
 
         <nav class="mode-switch" aria-label="Choisir votre espace">
-          <button type="button" class="mode-button is-active" data-mode="candidate" aria-pressed="true">Étudiant</button>
-          <button type="button" class="mode-button" data-mode="employer" aria-pressed="false">Entreprise</button>
+          <button type="button" class="mode-button is-active" data-mode="candidate" aria-pressed="true" data-i18n="student">Étudiant</button>
+          <button type="button" class="mode-button" data-mode="employer" aria-pressed="false" data-i18n="employer">Entreprise</button>
         </nav>
 
         <div class="top-actions">
-          <button class="portal-entry-button" type="button" data-action="show-portal">Connexion <span aria-hidden="true">→</span></button>
+          <button class="portal-entry-button" type="button" data-action="show-portal"><span data-i18n="login">Connexion</span> <span aria-hidden="true">→</span></button>
           <button class="icon-button notification-button" type="button" data-action="notifications" aria-label="Notifications">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" />
@@ -183,6 +183,27 @@
               <path d="m4 6 4 4 4-4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" />
             </svg>
           </button>
+          <details class="settings-menu">
+            <summary class="settings-trigger" aria-label="Paramètres">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" stroke="currentColor" stroke-width="1.7"/><path d="m19.4 15 .1.1a1.8 1.8 0 1 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 1 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 1 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3h-.2a1.8 1.8 0 1 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 1 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 1 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 1 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 1 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span data-i18n="settings">Paramètres</span>
+            </summary>
+            <div class="settings-popover">
+              <p class="settings-title" data-i18n="settings">Paramètres</p>
+              <label for="language-setting" data-i18n="language">Langue</label>
+              <select id="language-setting" name="language">
+                <option value="fr">Français</option>
+                <option value="en">English</option>
+              </select>
+              <label for="theme-setting" data-i18n="theme">Thème</label>
+              <select id="theme-setting" name="theme">
+                <option value="system" data-i18n="themeSystem">Selon l'appareil</option>
+                <option value="light" data-i18n="themeLight">Clair</option>
+                <option value="dark" data-i18n="themeDark">Sombre</option>
+                <option value="gray" data-i18n="themeGray">Gris</option>
+              </select>
+            </div>
+          </details>
         </div>
       </header>
 
@@ -190,39 +211,39 @@
         <aside class="sidebar" aria-label="Navigation principale">
           <div data-space="candidate">
           <div class="sidebar-group">
-            <p class="sidebar-label">Découvrir</p>
+            <p class="sidebar-label" data-i18n="discover">Découvrir</p>
             <nav class="side-nav">
               <button class="nav-link is-active" type="button" data-view="all">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.7" /><rect x="13.5" y="3.5" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.7" /><rect x="3.5" y="13.5" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.7" /><rect x="13.5" y="13.5" width="7" height="7" rx="2" stroke="currentColor" stroke-width="1.7" /></svg>
-                <span>Pour vous</span>
+                <span data-i18n="forYou">Pour vous</span>
                 <span class="nav-count">9</span>
               </button>
               <button class="nav-link" type="button" data-view="stage">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2.5" stroke="currentColor" stroke-width="1.7" /><path d="M8 7V5.5A1.5 1.5 0 0 1 9.5 4h5A1.5 1.5 0 0 1 16 5.5V7m-13 5h18m-11 0v2h4v-2" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" /></svg>
-                <span>Stages</span>
+                <span data-i18n="internships">Stages</span>
               </button>
               <button class="nav-link" type="button" data-view="emploi">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20V8l8-5 8 5v12M8 20v-6h8v6M4 9l8 5 8-5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" /></svg>
-                <span>Emplois</span>
+                <span data-i18n="jobs">Emplois</span>
               </button>
               <button class="nav-link" type="button" data-view="alternance">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7.5 12 4l8 3.5-8 3.5-8-3.5ZM6 10v5.5c3.5 3 8.5 3 12 0V10m2-2.5v7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" /></svg>
-                <span>Alternance</span>
+                <span data-i18n="workStudy">Alternance</span>
               </button>
             </nav>
           </div>
 
           <div class="sidebar-group">
-            <p class="sidebar-label">Mon espace</p>
+            <p class="sidebar-label" data-i18n="mySpace">Mon espace</p>
             <nav class="side-nav">
               <button class="nav-link" type="button" data-view="saved">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 4.8A1.8 1.8 0 0 1 7.8 3h8.4A1.8 1.8 0 0 1 18 4.8V21l-6-4-6 4V4.8Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" /></svg>
-                <span>Enregistrés</span>
+                <span data-i18n="saved">Enregistrés</span>
                 <span class="nav-count" id="saved-count">0</span>
               </button>
               <button class="nav-link" type="button" data-view="applied">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" /><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7" /></svg>
-                <span>Mes candidatures</span>
+                <span data-i18n="myApplications">Mes candidatures</span>
               </button>
             </nav>
           </div>
@@ -243,10 +264,11 @@
           </div>
 
           <div class="employer-sidebar" data-space="employer" hidden>
-            <p class="sidebar-label">Espace entreprise</p>
+            <p class="sidebar-label" data-i18n="employer">Espace entreprise</p>
             <nav class="side-nav">
-              <button class="nav-link is-active" type="button" data-employer-view="dashboard"><span aria-hidden="true">▦</span><span>Tableau de bord</span></button>
-              <button class="nav-link" type="button" data-employer-view="offers"><span aria-hidden="true">▤</span><span>Mes offres</span><span class="nav-count" id="company-offer-count">0</span></button>
+              <button class="nav-link is-active" type="button" data-employer-view="dashboard"><span aria-hidden="true">▦</span><span data-i18n="dashboard">Tableau de bord</span></button>
+              <button class="nav-link" type="button" data-employer-view="offers"><span aria-hidden="true">▤</span><span data-i18n="myOffers">Mes offres</span><span class="nav-count" id="company-offer-count">0</span></button>
+              <button class="nav-link" type="button" data-employer-view="students"><span aria-hidden="true">◎</span><span data-i18n="studentShop">Boutique étudiants</span></button>
               <button class="nav-link" type="button" data-action="company-profile"><span aria-hidden="true">◎</span><span>Profil vérifié</span></button>
             </nav>
             <section class="profile-progress company-status-card">
@@ -266,17 +288,17 @@
           <div data-space="candidate">
           <section class="welcome-banner" aria-labelledby="welcome-title">
             <div class="welcome-copy">
-              <span class="eyebrow"><span class="eyebrow-sparkle">✳</span> LA RENCONTRE QUI CHANGE TOUT</span>
-              <h1 id="welcome-title">Votre prochain chapitre<br />commence <span>ici.</span></h1>
-              <p>Les bonnes opportunités n'attendent pas. Trouvez celle qui vous ressemble.</p>
+              <span class="eyebrow"><span class="eyebrow-sparkle">✳</span> <span data-i18n="candidateEyebrow">LA RENCONTRE QUI CHANGE TOUT</span></span>
+              <h1 id="welcome-title" data-i18n-html="candidateTitle">Votre prochain chapitre<br />commence <span>ici.</span></h1>
+              <p data-i18n="candidateIntro">Les bonnes opportunités n'attendent pas. Trouvez celle qui vous ressemble.</p>
               <form class="hero-search" id="hero-search" role="search">
                 <label class="sr-only" for="hero-query">Quel métier recherchez-vous ?</label>
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8" /><path d="m16 16 4 4" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" /></svg>
-                <input id="hero-query" name="query" placeholder="Ex. développeur, marketing, comptabilité..." />
-                <button class="button button-dark" type="submit">Rechercher <span aria-hidden="true">→</span></button>
+                <input id="hero-query" name="query" placeholder="Ex. développeur, marketing, comptabilité..." data-i18n-placeholder="heroSearchPlaceholder" />
+                <button class="button button-dark" type="submit"><span data-i18n="search">Rechercher</span> <span aria-hidden="true">→</span></button>
               </form>
               <div class="popular-searches">
-                <span>Populaires :</span>
+                <span data-i18n="popular">Populaires :</span>
                 <button type="button" data-search="Développement">Développement</button>
                 <button type="button" data-search="Marketing">Marketing</button>
                 <button type="button" data-search="Comptabilité">Comptabilité</button>
@@ -304,31 +326,61 @@
             <span class="banner-index" aria-hidden="true">01 / 03</span>
           </section>
 
+          <section class="partner-section" aria-labelledby="partner-title">
+            <div class="partner-heading">
+              <div>
+                <span class="section-kicker"><span class="live-dot"></span> PARTENAIRE VÉRIFIABLE</span>
+                <h2 id="partner-title">FELFER SARL</h2>
+                <p>Placement de personnel, entretien, logistique, immobilier et BTP : services publics issus du site officiel du partenaire.</p>
+              </div>
+              <a class="button button-outline" href="https://felfer-sarl-production.up.railway.app/" target="_blank" rel="noopener noreferrer">Voir le site officiel <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="partner-services" aria-label="Services FELFER SARL">
+              <span>Placement de personnel</span>
+              <span>Entretien des locaux</span>
+              <span>Commerce général</span>
+              <span>Transport &amp; logistique</span>
+              <span>Prestations immobilières</span>
+              <span>BTP</span>
+            </div>
+            <button type="button" class="button button-dark" data-action="felfer-request">Demander un devis FELFER SARL <span aria-hidden="true">→</span></button>
+          </section>
+
           <section class="discovery-section" aria-labelledby="section-title">
             <div class="section-heading">
               <div>
-                <div class="section-kicker"><span class="live-dot"></span> MIS À JOUR RÉCEMMENT</div>
-                <h2 id="section-title">Des opportunités pour vous <span class="heading-sparkle">✳</span></h2>
-                <p class="section-description" id="results-summary">Des offres choisies pour votre prochain défi.</p>
+                <div class="section-kicker"><span class="live-dot"></span> <span data-i18n="recentlyUpdated">MIS À JOUR RÉCEMMENT</span></div>
+                <h2 id="section-title"><span data-i18n="jobsForYou">Des opportunités pour vous</span> <span class="heading-sparkle">✳</span></h2>
+                <p class="section-description" id="results-summary" data-i18n="jobsDescription">Des offres choisies pour votre prochain défi.</p>
               </div>
-              <span class="verified-only-note">Offres publiées après vérification</span>
+              <span class="verified-only-note" data-i18n="verifiedOnly">Offres publiées après vérification</span>
             </div>
 
             <div class="filter-row">
               <div class="filter-chips" role="group" aria-label="Filtrer par type d'opportunité">
-                <button class="filter-chip is-selected" type="button" data-kind="all" aria-pressed="true">Tout voir <span>9</span></button>
-                <button class="filter-chip" type="button" data-kind="stage" aria-pressed="false">Stage</button>
-                <button class="filter-chip" type="button" data-kind="emploi" aria-pressed="false">Emploi</button>
-                <button class="filter-chip" type="button" data-kind="alternance" aria-pressed="false">Alternance</button>
+                <button class="filter-chip is-selected" type="button" data-kind="all" aria-pressed="true"><span data-i18n="all">Tout voir</span> <span class="filter-count">9</span></button>
+                <button class="filter-chip" type="button" data-kind="stage" aria-pressed="false" data-i18n="internships">Stage</button>
+                <button class="filter-chip" type="button" data-kind="emploi" aria-pressed="false" data-i18n="jobs">Emploi</button>
+                <button class="filter-chip" type="button" data-kind="alternance" aria-pressed="false" data-i18n="workStudy">Alternance</button>
               </div>
               <label class="location-filter">
                 <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16 8.3c0 4.2-6 9-6 9s-6-4.8-6-9a6 6 0 1 1 12 0Z" stroke="currentColor" stroke-width="1.5" /><circle cx="10" cy="8" r="2" stroke="currentColor" stroke-width="1.5" /></svg>
                 <span class="sr-only">Filtrer par ville</span>
                 <select id="location-filter" aria-label="Filtrer par ville">
-                  <option value="all">Toutes les villes</option>
-                  <option value="Douala">Douala</option>
-                  <option value="Yaoundé">Yaoundé</option>
+                  <option value="all" data-i18n="allCities">Toutes les villes</option>
+                  <option value="Bamenda">Bamenda</option>
                   <option value="Bafoussam">Bafoussam</option>
+                  <option value="Bertoua">Bertoua</option>
+                  <option value="Buea">Buea</option>
+                  <option value="Douala">Douala</option>
+                  <option value="Dschang">Dschang</option>
+                  <option value="Ebolowa">Ebolowa</option>
+                  <option value="Garoua">Garoua</option>
+                  <option value="Kribi">Kribi</option>
+                  <option value="Limbe">Limbe</option>
+                  <option value="Maroua">Maroua</option>
+                  <option value="Ngaoundéré">Ngaoundéré</option>
+                  <option value="Yaoundé">Yaoundé</option>
                   <option value="À distance">À distance</option>
                 </select>
                 <svg class="select-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" /></svg>
@@ -338,47 +390,71 @@
             <div class="job-grid" id="job-listings" aria-live="polite"></div>
             <div class="empty-state" id="empty-state" hidden>
               <span class="empty-state-icon" aria-hidden="true">⌕</span>
-              <h3>Aucune opportunité pour l'instant</h3>
-              <p>Essayez un autre mot-clé ou élargissez votre recherche.</p>
-              <button type="button" class="button button-outline" data-action="reset-filters">Voir toutes les offres</button>
+              <h3 data-i18n="noJobs">Aucune opportunité pour l'instant</h3>
+              <p data-i18n="tryOtherSearch">Essayez un autre mot-clé ou élargissez votre recherche.</p>
+              <button type="button" class="button button-outline" data-action="reset-filters" data-i18n="viewAllJobs">Voir toutes les offres</button>
             </div>
 
             <div class="demo-note">
               <span class="demo-note-icon" aria-hidden="true">i</span>
-              <p>Vous explorez une maquette interactive. Les offres affichées sont fictives et les actions restent dans votre navigateur.</p>
+              <p data-i18n="jobDemoNotice">Vous explorez une maquette interactive. Les offres affichées sont fictives et les actions restent dans votre navigateur.</p>
             </div>
           </section>
           </div>
 
           <section class="employer-workspace" data-space="employer" hidden aria-labelledby="employer-title">
             <div class="employer-welcome">
-              <span class="eyebrow"><span class="eyebrow-sparkle">✳</span> ESPACE RECRUTEUR</span>
-              <h1 id="employer-title">Les bons talents commencent par la <span>confiance.</span></h1>
-              <p>Vérifiez votre entreprise pour publier des offres consultables par les étudiants.</p>
-              <button type="button" class="button button-dark" data-action="company-profile">Configurer mon entreprise <span aria-hidden="true">→</span></button>
+              <span class="eyebrow"><span class="eyebrow-sparkle">✳</span> <span data-i18n="recruiterSpace">ESPACE RECRUTEUR</span></span>
+              <h1 id="employer-title" data-i18n-html="employerTitle">Les bons talents commencent par la <span>confiance.</span></h1>
+              <p data-i18n="employerIntro">Vérifiez votre entreprise pour publier des offres consultables par les étudiants.</p>
+              <button type="button" class="button button-dark" data-action="company-profile"><span data-i18n="configureCompany">Configurer mon entreprise</span> <span aria-hidden="true">→</span></button>
             </div>
             <section class="employer-verification-card" aria-labelledby="employer-verification-title">
               <div class="verification-card-icon" aria-hidden="true">✓</div>
               <div class="verification-card-content">
-                <span class="rail-eyebrow">AVANT LA PUBLICATION</span>
-                <h2 id="employer-verification-title">Faites vérifier votre entreprise</h2>
+                <span class="rail-eyebrow" data-i18n="beforePublishing">AVANT LA PUBLICATION</span>
+                <h2 id="employer-verification-title" data-i18n="verifyCompany">Faites vérifier votre entreprise</h2>
                 <p id="company-verification-detail">Un e-mail professionnel, un site web et des coordonnées permettent à notre équipe de vérifier l'entreprise avant toute publication.</p>
               </div>
-              <button type="button" class="button button-outline" data-action="company-profile">Démarrer la vérification</button>
+              <button type="button" class="button button-outline" data-action="company-profile" data-i18n="startVerification">Démarrer la vérification</button>
             </section>
             <div class="employer-stats" aria-label="Statistiques des offres">
-              <article class="employer-stat"><span class="rail-eyebrow">MES OFFRES</span><strong id="company-total-count">0</strong><span>Propositions enregistrées</span></article>
-              <article class="employer-stat"><span class="rail-eyebrow">EN VÉRIFICATION</span><strong id="company-pending-count">0</strong><span>En attente d'approbation</span></article>
-              <article class="employer-stat"><span class="rail-eyebrow">POSTES POURVUS</span><strong id="company-filled-count">0</strong><span>Déclarés par l'entreprise</span></article>
+              <article class="employer-stat"><span class="rail-eyebrow" data-i18n="myOffers">MES OFFRES</span><strong id="company-total-count">0</strong><span data-i18n="offersRecorded">Propositions enregistrées</span></article>
+              <article class="employer-stat"><span class="rail-eyebrow" data-i18n="pendingReview">EN VÉRIFICATION</span><strong id="company-pending-count">0</strong><span data-i18n="awaitingApproval">En attente d'approbation</span></article>
+              <article class="employer-stat"><span class="rail-eyebrow" data-i18n="positionsFilled">POSTES POURVUS</span><strong id="company-filled-count">0</strong><span data-i18n="reportedByEmployer">Déclarés par l'entreprise</span></article>
             </div>
             <section class="employer-offers" aria-labelledby="employer-offers-title">
               <div class="employer-section-heading">
-                <div><span class="section-kicker"><span class="live-dot"></span> SUIVI DU RECRUTEMENT</span><h2 id="employer-offers-title">Mes offres</h2></div>
-                <button type="button" class="button button-dark" data-action="publish"><span class="plus-icon" aria-hidden="true">+</span> Proposer une offre</button>
+                <div><span class="section-kicker"><span class="live-dot"></span> <span data-i18n="recruitmentTracking">SUIVI DU RECRUTEMENT</span></span><h2 id="employer-offers-title">Mes offres</h2></div>
+                <button type="button" class="button button-dark" data-action="publish"><span class="plus-icon" aria-hidden="true">+</span> <span data-i18n="proposeJob">Proposer une offre</span></button>
               </div>
               <div id="company-offer-list" class="company-offer-list"></div>
-              <p id="company-empty-state" class="company-empty-state">Vos propositions et leurs statuts apparaîtront ici.</p>
+              <p id="company-empty-state" class="company-empty-state" data-i18n="emptyCompanyOffers">Vos propositions et leurs statuts apparaîtront ici.</p>
               <div class="local-data-notice"><span aria-hidden="true">i</span> Démonstration : seule une équipe de vérification connectée au serveur pourra approuver les pièces et publier réellement une offre.</div>
+            </section>
+            <section class="employer-students" id="employer-students" hidden aria-labelledby="student-shop-title">
+              <div class="employer-section-heading student-shop-heading">
+                <div>
+                  <span class="section-kicker"><span class="live-dot"></span><span data-i18n="publicProfiles">PROFILS PUBLICS</span></span>
+                  <h2 id="student-shop-title" data-i18n="studentShop">Boutique étudiants</h2>
+                  <p class="section-description" data-i18n="studentShopDescription">Découvrez les profils qui ont choisi d'être visibles et contactez les talents adaptés à vos besoins.</p>
+                </div>
+                <label class="student-search">
+                  <span class="sr-only" data-i18n="searchStudents">Rechercher un profil</span>
+                  <input id="student-search" type="search" placeholder="Compétence, domaine ou ville…" data-i18n-placeholder="searchStudentsPlaceholder" />
+                </label>
+              </div>
+              <div class="student-profile-grid" id="student-profile-list" aria-live="polite"></div>
+              <div class="empty-state student-empty-state" id="student-empty-state" hidden>
+                <span class="empty-state-icon" aria-hidden="true">⌕</span>
+                <h3 data-i18n="noPublicProfiles">Aucun profil public trouvé</h3>
+                <p data-i18n="tryAnotherSearch">Essayez une autre recherche.</p>
+              </div>
+              <section class="student-request-history" id="student-request-history" hidden aria-labelledby="student-request-history-title">
+                <h3 id="student-request-history-title" data-i18n="requestHistory">Demandes enregistrées</h3>
+                <div id="student-request-list"></div>
+              </section>
+              <div class="local-data-notice"><span aria-hidden="true">i</span><span data-i18n="shopDemoNotice">Les profils exemples sont fictifs. Les demandes restent enregistrées uniquement sur cet appareil et ne sont pas envoyées aux étudiants.</span></div>
             </section>
           </section>
         </main>
@@ -421,17 +497,50 @@
     </div>
 
     <nav class="mobile-nav candidate-mobile-nav" data-space="candidate" aria-label="Navigation mobile">
-      <button type="button" class="mobile-nav-link is-active" data-view="all"><span aria-hidden="true">⌂</span>Accueil</button>
-      <button type="button" class="mobile-nav-link" data-view="stage"><span aria-hidden="true">▣</span>Stages</button>
-      <button type="button" class="mobile-nav-link" data-view="saved"><span aria-hidden="true">♡</span>Enregistrés</button>
+      <button type="button" class="mobile-nav-link is-active" data-view="all"><span aria-hidden="true">⌂</span><span data-i18n="home">Accueil</span></button>
+      <button type="button" class="mobile-nav-link" data-view="stage"><span aria-hidden="true">▣</span><span data-i18n="internships">Stages</span></button>
+      <button type="button" class="mobile-nav-link" data-view="saved"><span aria-hidden="true">♡</span><span data-i18n="saved">Enregistrés</span></button>
       <button type="button" class="mobile-nav-link" data-action="profile"><span aria-hidden="true">◉</span>Profil</button>
     </nav>
     <nav class="mobile-nav employer-mobile-nav" data-space="employer" aria-label="Navigation entreprise" hidden>
-      <button type="button" class="mobile-nav-link is-active" data-employer-view="dashboard"><span aria-hidden="true">▦</span>Accueil</button>
-      <button type="button" class="mobile-nav-link" data-employer-view="offers"><span aria-hidden="true">▤</span>Mes offres</button>
-      <button type="button" class="mobile-nav-link" data-action="company-profile"><span aria-hidden="true">✓</span>Vérification</button>
-      <button type="button" class="mobile-nav-link" data-action="publish"><span aria-hidden="true">+</span>Publier</button>
+      <button type="button" class="mobile-nav-link is-active" data-employer-view="dashboard"><span aria-hidden="true">▦</span><span data-i18n="home">Accueil</span></button>
+      <button type="button" class="mobile-nav-link" data-employer-view="students"><span aria-hidden="true">◎</span><span data-i18n="mobileStudents">Étudiants</span></button>
+      <button type="button" class="mobile-nav-link" data-employer-view="offers"><span aria-hidden="true">▤</span><span data-i18n="myOffers">Mes offres</span></button>
+      <button type="button" class="mobile-nav-link" data-action="publish"><span aria-hidden="true">+</span><span data-i18n="mobilePublish">Publier</span></button>
     </nav>
+
+    <dialog class="app-dialog" id="felfer-request-dialog" aria-labelledby="felfer-request-title">
+      <form class="dialog-form" id="felfer-request-form">
+        <button class="dialog-close" type="button" data-close-dialog aria-label="Fermer">×</button>
+        <span class="dialog-kicker">FELFER SARL</span>
+        <h2 id="felfer-request-title">Demander un devis au partenaire.</h2>
+        <p class="dialog-description">La demande sera envoyée au service officiel FELFER SARL via son API publique.</p>
+        <div class="form-grid">
+          <label>Nom de l'entreprise<input name="company" autocomplete="organization" required maxlength="160" /></label>
+          <label>Votre nom<input name="contactName" autocomplete="name" required maxlength="160" /></label>
+          <label>Téléphone<input name="phone" type="tel" autocomplete="tel" required maxlength="30" /></label>
+          <label>Adresse e-mail<input name="email" type="email" autocomplete="email" required maxlength="254" /></label>
+          <label class="full-field">Service concerné
+            <select name="service" required>
+              <option value="" disabled selected>Choisissez un service</option>
+              <option>Placement de personnel</option>
+              <option>Entretien des locaux</option>
+              <option>Commerce général</option>
+              <option>Prestations de services</option>
+              <option>Transport et logistique</option>
+              <option>Négoce et représentation</option>
+              <option>Prestations immobilières</option>
+              <option>BTP</option>
+              <option>Plusieurs services</option>
+            </select>
+          </label>
+          <label class="full-field">Votre besoin<textarea name="message" rows="4" required maxlength="1000"></textarea></label>
+          <label class="full-field"><input name="consent" type="checkbox" required /> J'accepte que FELFER SARL utilise ces informations pour répondre à ma demande.</label>
+        </div>
+        <p class="profile-visibility-hint" id="felfer-request-feedback" role="status" hidden></p>
+        <button class="button button-dark button-full" type="submit">Envoyer à FELFER SARL <span aria-hidden="true">→</span></button>
+      </form>
+    </dialog>
 
     <dialog class="app-dialog" id="apply-dialog" aria-labelledby="apply-title">
       <form class="dialog-form" id="apply-form">
@@ -490,19 +599,37 @@
     <dialog class="app-dialog" id="profile-dialog" aria-labelledby="profile-title">
       <form class="dialog-form" id="profile-form">
         <button class="dialog-close" type="button" data-close-dialog aria-label="Fermer">×</button>
-        <span class="dialog-kicker">MON ESPACE</span>
-        <h2 id="profile-title">Présentez-vous en quelques mots.</h2>
-        <p class="dialog-description">Créez un profil de démonstration pour personnaliser votre expérience.</p>
+        <span class="dialog-kicker" data-i18n="mySpace">MON ESPACE</span>
+        <h2 id="profile-title" data-i18n="profileIntroTitle">Présentez-vous en quelques mots.</h2>
+        <p class="dialog-description" data-i18n="profileIntro">Créez un profil de démonstration pour personnaliser votre expérience.</p>
         <div class="form-grid">
-          <label>Nom affiché<input name="name" autocomplete="name" maxlength="60" placeholder="Ex. Alex M." /></label>
-          <label>Ville<select name="city"><option value="">Choisir une ville</option><option>Douala</option><option>Yaoundé</option><option>Bafoussam</option><option>Autre</option></select></label>
-          <label class="full-field">Spécialité ou domaine<input name="role" maxlength="80" placeholder="Ex. Étudiant en informatique" /></label>
-          <label class="full-field">Compétences<textarea name="skills" rows="2" maxlength="200" placeholder="Ex. Développement web, communication, Excel"></textarea></label>
+          <label><span data-i18n="displayName">Nom affiché</span><input name="name" autocomplete="name" maxlength="60" placeholder="Ex. Alex M." /></label>
+          <label><span data-i18n="city">Ville</span><select name="city"><option value="" data-i18n="chooseCity">Choisir une ville</option><option>Douala</option><option>Yaoundé</option><option>Bafoussam</option><option data-i18n="other">Autre</option></select></label>
+          <label class="full-field"><span data-i18n="specialty">Spécialité ou domaine</span><input name="role" maxlength="80" placeholder="Ex. Étudiant en informatique" data-i18n-placeholder="rolePlaceholder" /></label>
+          <label class="full-field"><span data-i18n="skills">Compétences</span><textarea name="skills" rows="2" maxlength="200" placeholder="Ex. Développement web, communication, Excel" data-i18n-placeholder="skillsPlaceholder"></textarea></label>
+          <label class="full-field"><span data-i18n="profileVisibility">Visibilité du profil</span><select name="visibility"><option value="private" data-i18n="privateProfile">Privé — visible uniquement par vous</option><option value="public" data-i18n="publicProfile">Public — visible dans la boutique employeur</option></select></label>
         </div>
+        <p class="profile-visibility-hint" data-i18n="visibilityHint">Votre profil est privé par défaut. Vous pouvez changer ce choix à tout moment.</p>
         <div class="student-verification-status" id="student-verification-status"></div>
-        <button class="button button-outline button-full student-verification-button" type="button" data-action="student-verification">Vérifier mon statut étudiant</button>
-        <p class="form-footnote">Les informations de profil sont conservées dans le stockage local. Les documents officiels ne sont jamais enregistrés dans cette maquette.</p>
-        <button class="button button-dark button-full" type="submit">Enregistrer mon profil <span aria-hidden="true">→</span></button>
+        <button class="button button-outline button-full student-verification-button" type="button" data-action="student-verification" data-i18n="verifyStudent">Vérifier mon statut étudiant</button>
+        <p class="form-footnote" data-i18n="profileStorageNotice">Les informations de profil sont conservées dans le stockage local. Les documents officiels ne sont jamais enregistrés dans cette maquette.</p>
+        <button class="button button-dark button-full" type="submit"><span data-i18n="saveProfile">Enregistrer mon profil</span> <span aria-hidden="true">→</span></button>
+      </form>
+    </dialog>
+
+    <dialog class="app-dialog" id="student-request-dialog" aria-labelledby="student-request-title">
+      <form class="dialog-form" id="student-request-form">
+        <button class="dialog-close" type="button" data-close-dialog aria-label="Fermer">×</button>
+        <span class="dialog-kicker" data-i18n="recruitmentRequest">DEMANDE DE RECRUTEMENT</span>
+        <h2 id="student-request-title" data-i18n="contactStudent">Contacter ce profil</h2>
+        <p class="dialog-description" id="student-request-candidate"></p>
+        <input type="hidden" name="candidateId" />
+        <div class="form-grid">
+          <label class="full-field"><span data-i18n="opportunityType">Type de besoin</span><select name="kind" required><option value="emploi" data-i18n="job">Emploi</option><option value="stage" data-i18n="internship">Stage</option></select></label>
+          <label class="full-field"><span data-i18n="requestMessage">Message</span><textarea name="message" rows="4" required maxlength="500" placeholder="Présentez brièvement votre besoin…" data-i18n-placeholder="requestMessagePlaceholder"></textarea></label>
+        </div>
+        <div class="local-data-notice"><span aria-hidden="true">i</span><span data-i18n="requestDemoNotice">Maquette : la demande sera conservée localement et ne sera pas transmise à l'étudiant.</span></div>
+        <button class="button button-dark button-full" type="submit" data-i18n="sendRequest">Enregistrer la demande <span aria-hidden="true">→</span></button>
       </form>
     </dialog>
 
