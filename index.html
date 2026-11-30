@@ -563,7 +563,7 @@
         <button class="button button-outline button-full student-verification-button" type="button" data-action="student-verification" data-i18n="verifyStudent">Vérifier mon statut étudiant</button>
         <p class="form-footnote" data-i18n="profileStorageNotice">Les informations de profil sont conservées dans le stockage local. Les documents officiels ne sont jamais enregistrés dans cette maquette.</p>
         <button class="button button-dark button-full" type="submit"><span data-i18n="saveProfile">Enregistrer mon profil</span> <span aria-hidden="true">→</span></button>
-        <button class="button button-outline button-full" type="button" data-action="logout" data-i18n="logout">Déconnexion</button>
+        <button class="button button-outline button-full" type="button" data-action="logout" data-logout-role="candidate" data-i18n="logout" hidden>Déconnexion</button>
       </form>
     </dialog>
 
@@ -618,7 +618,7 @@
         <div class="verification-status-banner" id="company-verification-form-status"></div>
         <div class="local-data-notice"><span aria-hidden="true">!</span> Pas d'envoi d'e-mail ni de contrôle de documents dans cette maquette. La demande restera « en attente » ; aucune entreprise ni offre ne sera marquée comme vérifiée automatiquement.</div>
         <button class="button button-dark button-full" type="submit">Soumettre la demande de vérification <span aria-hidden="true">→</span></button>
-        <button class="button button-outline button-full" type="button" data-action="logout" data-i18n="logout">Déconnexion</button>
+        <button class="button button-outline button-full" type="button" data-action="logout" data-logout-role="employer" data-i18n="logout" hidden>Déconnexion</button>
       </form>
     </dialog>
 
@@ -682,7 +682,7 @@
           <label class="full-field">Établissement<input name="school" required maxlength="120" placeholder="Votre établissement" /></label>
           <label class="full-field">Téléphone mobile<input name="phone" required type="tel" inputmode="tel" maxlength="24" placeholder="+237 6XX XXX XXX" /></label>
         </div>
-        <p class="local-data-notice"><span aria-hidden="true">i</span> Maquette uniquement : aucun compte réel ne sera créé et vos informations ne seront pas enregistrées.</p>
+        <p class="local-data-notice"><span aria-hidden="true">i</span> Compte de démonstration uniquement : il sera créé dans ce navigateur. Aucun compte réel ne sera créé et vos renseignements personnels ne seront pas sauvegardés.</p>
         <p class="portal-feedback" role="status" hidden></p>
         <button class="button button-dark button-full" type="submit">Créer mon compte <span aria-hidden="true">→</span></button>
       </form>
@@ -699,7 +699,7 @@
           <label>Courriel professionnel<input name="email" required type="email" maxlength="120" autocomplete="email" placeholder="nom@entreprise.cm" /></label>
           <label>Site officiel<input name="website" required type="url" maxlength="180" placeholder="https://entreprise.cm" /></label>
         </div>
-        <p class="local-data-notice"><span aria-hidden="true">i</span> Maquette uniquement : la création de compte, la validation de courriel et la vérification d'entreprise nécessitent un serveur.</p>
+        <p class="local-data-notice"><span aria-hidden="true">i</span> Compte de démonstration uniquement : il sera créé dans ce navigateur. Aucun compte réel ne sera créé et vos renseignements personnels ne seront pas sauvegardés.</p>
         <p class="portal-feedback" role="status" hidden></p>
         <button class="button button-dark button-full" type="submit">Continuer l'inscription <span aria-hidden="true">→</span></button>
       </form>

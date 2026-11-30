@@ -9,6 +9,8 @@ const STORAGE_KEYS = {
   notifications: "emploi-cam.notifications.v1",
   settings: "emploi-cam.settings.v1",
   companyRequests: "emploi-cam.company-requests.v1",
+  demoAccounts: "emploi-cam.demo-accounts.v1",
+  demoSession: "emploi-cam.demo-session.v1",
 };
 
 const now = Date.now();
@@ -155,9 +157,25 @@ function writeStorage(key, value) {
   }
 }
 
+function readDemoAccounts() {
+  const accounts = readStorage(STORAGE_KEYS.demoAccounts, {});
+  return {
+    candidate: accounts?.candidate === true,
+    employer: accounts?.employer === true,
+  };
+}
+
+function readDemoSession(accounts) {
+  const role = readStorage(STORAGE_KEYS.demoSession, null);
+  return (role === "candidate" || role === "employer") && accounts[role] ? role : null;
+}
+
+const demoAccounts = readDemoAccounts();
+const demoSessionRole = readDemoSession(demoAccounts);
+
 const state = {
-  mode: new URLSearchParams(location.search).get("espace") === "entreprise" ? "employer" : "candidate",
-  authPage: new URLSearchParams(location.search).get("vue") === "connexion",
+  mode: demoSessionRole ?? (new URLSearchParams(location.search).get("espace") === "entreprise" ? "employer" : "candidate"),
+  authPage: !demoSessionRole && new URLSearchParams(location.search).get("vue") === "connexion",
   view: "all",
   employerView: "dashboard",
   kind: "all",
@@ -571,6 +589,7 @@ function setMode(mode, { updateUrl = true } = {}) {
   }
   updateNotificationBadge();
   applySettings();
+  syncLogoutButtons();
 }
 
 function syncPortal({ updateUrl = false } = {}) {
@@ -622,14 +641,41 @@ function showPortal() {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function logout() {
-  document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
+function syncLogoutButtons() {
+  document.querySelectorAll("[data-logout-role]").forEach((button) => {
+    button.hidden = state.sessionRole !== button.dataset.logoutRole || state.mode !== button.dataset.logoutRole;
+  });
+}
+
+function resetPortalForms() {
   document.querySelector("#candidate-login-form").reset();
   document.querySelector("#student-password-field").hidden = true;
   document.querySelector("#student-login-password").required = false;
+  document.querySelector("#student-login-submit").innerHTML = 'Suivant <span aria-hidden="true">→</span>';
   document.querySelector("#student-login-feedback").hidden = true;
   document.querySelector("#employer-login-form").reset();
   document.querySelector("#employer-login-feedback").hidden = true;
+}
+
+function startDemoSession(role) {
+  const demoAccounts = { ...state.demoAccounts, [role]: true };
+  if (!writeStorage(STORAGE_KEYS.demoAccounts, demoAccounts)) return false;
+  if (!writeStorage(STORAGE_KEYS.demoSession, role)) return false;
+  state.demoAccounts = demoAccounts;
+  state.sessionRole = role;
+  document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
+  setMode(role, { updateUrl: false });
+  showApplication();
+  return true;
+}
+
+function logout(role) {
+  if (state.sessionRole !== role) return;
+  writeStorage(STORAGE_KEYS.demoSession, null);
+  state.sessionRole = null;
+  syncLogoutButtons();
+  document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
+  resetPortalForms();
   showPortal();
 }
 
@@ -656,17 +702,23 @@ function handleCandidateLogin(event) {
   const passwordField = document.querySelector("#student-password-field");
   const feedback = document.querySelector("#student-login-feedback");
   if (!email.reportValidity()) return;
+  if (!state.demoAccounts.candidate) {
+    setPortalFeedback(feedback, "Aucun compte étudiant de démonstration n'existe dans ce navigateur. Créez d'abord un compte de démonstration.");
+    return;
+  }
   if (!passwordField.hidden) {
     password.required = true;
     if (!password.reportValidity()) return;
-    setPortalFeedback(feedback, "La connexion réelle n'est pas encore disponible : aucun compte n'a été vérifié et vos identifiants n'ont pas été envoyés.");
-    password.value = "";
+    if (startDemoSession("candidate")) {
+      resetPortalForms();
+      showToast("Session de démonstration étudiant ouverte. Aucun mot de passe n'a été vérifié ou enregistré.");
+    }
     return;
   }
   passwordField.hidden = false;
   password.required = true;
   document.querySelector("#student-login-submit").innerHTML = 'Ouvrir une session <span aria-hidden="true">→</span>';
-  setPortalFeedback(feedback, "Adresse saisie. Dans cette maquette, aucune session ne peut être ouverte : aucun serveur d'authentification n'est configuré.");
+  setPortalFeedback(feedback, "Compte de démonstration trouvé. Entrez un mot de passe pour continuer ; il ne sera ni vérifié ni conservé.");
   password.focus();
 }
 
@@ -674,23 +726,29 @@ function handleEmployerLogin(event) {
   event.preventDefault();
   const form = event.currentTarget;
   if (!form.reportValidity()) return;
-  setPortalFeedback(
-    document.querySelector("#employer-login-feedback"),
-    "La connexion réelle n'est pas encore disponible. Aucun compte n'a été vérifié et vos identifiants n'ont pas été envoyés.",
-  );
-  form.elements.password.value = "";
+  if (!state.demoAccounts.employer) {
+    setPortalFeedback(
+      document.querySelector("#employer-login-feedback"),
+      "Aucun compte entreprise de démonstration n'existe dans ce navigateur. Créez d'abord un compte de démonstration.",
+    );
+    form.elements.password.value = "";
+    return;
+  }
+  if (startDemoSession("employer")) {
+    resetPortalForms();
+    showToast("Session de démonstration entreprise ouverte. Aucun mot de passe n'a été vérifié ou enregistré.");
+  }
 }
 
 function handleRegistration(event) {
   event.preventDefault();
   const form = event.currentTarget;
   if (!form.reportValidity()) return;
-  const feedback = form.querySelector(".portal-feedback");
-  setPortalFeedback(
-    feedback,
-    "L'inscription réelle nécessite un serveur sécurisé. Aucun compte n'a été créé et les renseignements saisis ne sont pas enregistrés.",
-  );
+  const role = form.id === "register-employer-form" ? "employer" : "candidate";
+  if (!startDemoSession(role)) return;
   form.reset();
+  resetPortalForms();
+  showToast("Compte de démonstration créé dans ce navigateur. Aucun renseignement personnel n'a été sauvegardé.");
 }
 
 function openRegistration(role) {
@@ -1248,8 +1306,11 @@ window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () 
 });
 
 document.addEventListener("click", (event) => {
-  const action = event.target.closest("[data-action]")?.dataset.action;
-  if (action === "profile") {
+  const actionButton = event.target.closest("[data-action]");
+  const action = actionButton?.dataset.action;
+  if (action === "logout") {
+    logout(actionButton.dataset.logoutRole);
+  } else if (action === "profile") {
     syncProfileForm();
     syncProfile();
     openDialog("profile-dialog");
@@ -1321,6 +1382,18 @@ window.addEventListener("storage", (event) => {
   const renderCandidate = event.key === STORAGE_KEYS.saved
     || event.key === STORAGE_KEYS.applied
     || event.key === STORAGE_KEYS.companyJobs;
+  if (event.key === STORAGE_KEYS.demoAccounts) state.demoAccounts = readDemoAccounts();
+  if (event.key === STORAGE_KEYS.demoSession) {
+    state.sessionRole = readDemoSession(state.demoAccounts);
+    if (state.sessionRole) {
+      setMode(state.sessionRole);
+      if (state.authPage) showApplication();
+    }
+    else {
+      syncLogoutButtons();
+      if (!state.authPage) showPortal();
+    }
+  }
   if (event.key === STORAGE_KEYS.saved) state.saved = readStorage(STORAGE_KEYS.saved, []);
   if (event.key === STORAGE_KEYS.applied) state.applied = readStorage(STORAGE_KEYS.applied, []);
   if (event.key === STORAGE_KEYS.companyProfile) state.companyProfile = readStorage(STORAGE_KEYS.companyProfile, { status: "unverified" });
