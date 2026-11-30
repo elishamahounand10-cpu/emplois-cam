@@ -334,10 +334,12 @@ body[data-mode="employer"] .app-body { grid-template-columns: 220px minmax(0, 1f
 .dialog-form { position: relative; padding: 28px; }
 .dialog-close { position: absolute; top: 16px; right: 17px; display: grid; width: 30px; height: 30px; place-items: center; border: 0; border-radius: 50%; background: #f3f5f2; color: #68736b; font-size: 20px; cursor: pointer; }
 .dialog-kicker { color: #769175; font-size: 9px; font-weight: 700; letter-spacing: 1.1px; }
+.company-website-link { display: inline-flex; gap: 7px; margin: 9px 0 2px; text-decoration: none; }
 .dialog-form h2 { max-width: 380px; margin: 10px 0 6px; font-family: "Segoe UI", Arial, sans-serif; font-size: 22px; letter-spacing: -.7px; line-height: 1.25; }
 .dialog-description { margin: 0 0 20px; color: var(--muted); font-size: 11px; line-height: 1.55; }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 12px; }
 .form-grid label { display: grid; gap: 6px; color: #566259; font-size: 10px; font-weight: 600; }
+.form-grid .field-help { color: var(--muted); font-size: 9px; font-weight: 400; line-height: 1.4; }
 .form-grid input, .form-grid select, .form-grid textarea { width: 100%; min-height: 39px; padding: 9px 10px; border: 1px solid #e3e8e2; border-radius: 7px; background: #fbfcfa; color: var(--ink); font-size: 10px; }
 .form-grid textarea { resize: vertical; }
 .form-grid input::placeholder, .form-grid textarea::placeholder { color: #a4aca5; }

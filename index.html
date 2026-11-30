@@ -512,6 +512,7 @@
           <span class="company-logo logo-sage" id="detail-company-logo" aria-hidden="true">EC</span>
           <div><span class="dialog-kicker">DÉTAIL DE L'OFFRE</span><p class="offer-company-name" id="detail-company"></p></div>
         </div>
+        <a class="button button-outline company-website-link" id="detail-company-website" target="_blank" rel="noopener noreferrer" hidden>Voir le site de l'entreprise <span aria-hidden="true">↗</span></a>
         <h2 id="offer-detail-title"></h2>
         <div class="offer-detail-badges" id="detail-badges"></div>
         <section class="offer-countdown-panel">
@@ -630,6 +631,7 @@
           <label>Ville<select name="city" required><option value="">Choisir une ville</option><option>Douala</option><option>Yaoundé</option><option>Bafoussam</option><option>À distance</option></select></label>
           <label>Type de contrat<select name="kind" required><option value="stage">Stage</option><option value="emploi">Emploi</option><option value="alternance">Alternance</option></select></label>
           <label>Domaine<input name="category" required maxlength="40" placeholder="Ex. Marketing" /></label>
+          <label class="full-field">Site officiel de l'entreprise<input name="website" type="url" required maxlength="200" placeholder="https://entreprise.cm" /><span class="field-help">Ce lien sera affiché aux candidats dans le détail de l'offre.</span></label>
           <label>Nombre de postes<input name="positions" type="number" min="1" max="1000" required value="1" /></label>
           <label>Date limite de candidature<input name="expiresAt" type="date" required /></label>
           <label>Salaire (facultatif)<input name="salary" maxlength="60" placeholder="Ex. 150 000 FCFA / mois" /></label>

@@ -888,6 +888,7 @@ function openPublishDialog() {
   form.elements.company.value = state.companyProfile.name ?? "";
   form.elements.contactEmail.value = state.companyProfile.email ?? "";
   form.elements.contactPhone.value = state.companyProfile.supportPhone ?? state.companyProfile.phone ?? "";
+  form.elements.website.value = state.companyProfile.website ?? "";
   form.elements.expiresAt.min = new Date().toISOString().slice(0, 10);
   form.elements.expiresAt.value = new Date(Date.now() + 14 * day).toISOString().slice(0, 10);
   openDialog("publish-dialog");
@@ -943,19 +944,22 @@ function openOfferDetails(jobId) {
   document.querySelector("#detail-description").textContent = job.description || "Description à préciser.";
   document.querySelector("#detail-responsibilities").innerHTML = (job.responsibilities ?? []).map((item) => `<li>${escapeHTML(item)}</li>`).join("");
   document.querySelector("#detail-requirements").textContent = job.requirements || "Profil à préciser.";
+  const website = safeHttpUrl(job.website);
+  const websiteLink = document.querySelector("#detail-company-website");
+  websiteLink.hidden = !website;
+  if (website) websiteLink.href = website;
+  else websiteLink.removeAttribute("href");
   const contactSection = document.querySelector("#detail-contact-section");
   const contacts = document.querySelector("#detail-contacts");
   if (job.isDemo || (!job.contactEmail && !job.contactPhone && !job.supportPhone && !job.website && !job.address)) {
     contactSection.hidden = true;
     contacts.replaceChildren();
   } else {
-    const website = safeHttpUrl(job.website);
     contactSection.hidden = false;
     contacts.innerHTML = `
       ${job.contactEmail ? `<p>Courriel : <a href="mailto:${escapeHTML(job.contactEmail)}">${escapeHTML(job.contactEmail)}</a></p>` : ""}
       ${job.contactPhone ? `<p>Téléphone : <a href="tel:${escapeHTML(job.contactPhone)}">${escapeHTML(job.contactPhone)}</a></p>` : ""}
       ${job.supportPhone ? `<p>Service client : <a href="tel:${escapeHTML(job.supportPhone)}">${escapeHTML(job.supportPhone)}</a></p>` : ""}
-      ${website ? `<p>Site web : <a href="${escapeHTML(website)}" target="_blank" rel="noopener noreferrer">${escapeHTML(website)}</a></p>` : ""}
       ${job.address ? `<p>Adresse de l'entreprise : ${escapeHTML(job.address)}</p>` : ""}`;
   }
   const saved = state.saved.includes(job.id);
@@ -1035,6 +1039,13 @@ function publishJob(event) {
     form.elements.positions.setCustomValidity("");
     return;
   }
+  const website = safeHttpUrl(String(values.website).trim());
+  if (!website) {
+    form.elements.website.setCustomValidity("Utilisez l'adresse HTTP(S) officielle de votre entreprise.");
+    form.elements.website.reportValidity();
+    form.elements.website.setCustomValidity("");
+    return;
+  }
   const company = state.companyProfile;
   const job = {
     id: `local-${crypto.randomUUID?.() ?? Date.now()}`,
@@ -1059,7 +1070,7 @@ function publishJob(event) {
     contactEmail: String(values.contactEmail).trim(),
     contactPhone: String(values.contactPhone).trim(),
     supportPhone: company.supportPhone || company.phone || "",
-    website: company.website || "",
+    website,
     address: company.address || "",
     verified: company.status === "verified",
     isDemo: false,
