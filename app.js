@@ -1201,47 +1201,6 @@ document.querySelector("#apply-form").addEventListener("submit", saveApplication
 document.querySelector("#publish-form").addEventListener("submit", publishJob);
 document.querySelector("#hire-form").addEventListener("submit", confirmHiring);
 
-document.querySelector("#felfer-request-form").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const form = event.currentTarget;
-  if (!form.reportValidity()) return;
-
-  const feedback = document.querySelector("#felfer-request-feedback");
-  const submitButton = form.querySelector('button[type="submit"]');
-  const values = Object.fromEntries(new FormData(form));
-  submitButton.disabled = true;
-  feedback.hidden = false;
-  feedback.textContent = "Envoi de la demande à FELFER SARL…";
-
-  try {
-    const response = await fetch("/.netlify/functions/felfer-submissions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...values, consent: form.elements.consent.checked }),
-    });
-    const contentType = response.headers.get("content-type") || "";
-    let result = {};
-    if (contentType.includes("application/json")) {
-      result = await response.json();
-    } else {
-      const pageText = await response.text();
-      if (response.status === 501 || response.status === 404 || pageText.trim().startsWith("<")) {
-        throw new Error("Le proxy sécurisé est disponible après déploiement Netlify. Utilisez le serveur Netlify ou le site officiel FELFER SARL.");
-      }
-      throw new Error("Réponse invalide du serveur FELFER SARL.");
-    }
-    if (!response.ok) throw new Error(result.error || "La demande n'a pas pu être envoyée.");
-    form.reset();
-    feedback.textContent = result.message;
-  } catch (error) {
-    feedback.textContent = error instanceof TypeError
-      ? "Le proxy sécurisé est disponible après déploiement Netlify. Vous pouvez aussi utiliser le site officiel FELFER SARL."
-      : error.message;
-  } finally {
-    submitButton.disabled = false;
-  }
-});
-
 document.querySelector("#company-offer-list").addEventListener("click", (event) => {
   const hireButton = event.target.closest("[data-hire]");
   if (hireButton && !hireButton.disabled) createOfferFromHireButton(hireButton.dataset.hire);
@@ -1270,8 +1229,6 @@ document.addEventListener("click", (event) => {
     syncProfileForm();
     syncProfile();
     openDialog("profile-dialog");
-  } else if (action === "felfer-request") {
-    openDialog("felfer-request-dialog");
   } else if (action === "company-profile") {
     syncCompanyProfile();
     openDialog("company-verification-dialog");

@@ -326,26 +326,6 @@
             <span class="banner-index" aria-hidden="true">01 / 03</span>
           </section>
 
-          <section class="partner-section" aria-labelledby="partner-title">
-            <div class="partner-heading">
-              <div>
-                <span class="section-kicker"><span class="live-dot"></span> PARTENAIRE VÉRIFIABLE</span>
-                <h2 id="partner-title">FELFER SARL</h2>
-                <p>Placement de personnel, entretien, logistique, immobilier et BTP : services publics issus du site officiel du partenaire.</p>
-              </div>
-              <a class="button button-outline" href="https://felfer-sarl-production.up.railway.app/" target="_blank" rel="noopener noreferrer">Voir le site officiel <span aria-hidden="true">↗</span></a>
-            </div>
-            <div class="partner-services" aria-label="Services FELFER SARL">
-              <span>Placement de personnel</span>
-              <span>Entretien des locaux</span>
-              <span>Commerce général</span>
-              <span>Transport &amp; logistique</span>
-              <span>Prestations immobilières</span>
-              <span>BTP</span>
-            </div>
-            <button type="button" class="button button-dark" data-action="felfer-request">Demander un devis FELFER SARL <span aria-hidden="true">→</span></button>
-          </section>
-
           <section class="discovery-section" aria-labelledby="section-title">
             <div class="section-heading">
               <div>
@@ -508,39 +488,6 @@
       <button type="button" class="mobile-nav-link" data-employer-view="offers"><span aria-hidden="true">▤</span><span data-i18n="myOffers">Mes offres</span></button>
       <button type="button" class="mobile-nav-link" data-action="publish"><span aria-hidden="true">+</span><span data-i18n="mobilePublish">Publier</span></button>
     </nav>
-
-    <dialog class="app-dialog" id="felfer-request-dialog" aria-labelledby="felfer-request-title">
-      <form class="dialog-form" id="felfer-request-form">
-        <button class="dialog-close" type="button" data-close-dialog aria-label="Fermer">×</button>
-        <span class="dialog-kicker">FELFER SARL</span>
-        <h2 id="felfer-request-title">Demander un devis au partenaire.</h2>
-        <p class="dialog-description">La demande sera envoyée au service officiel FELFER SARL via son API publique.</p>
-        <div class="form-grid">
-          <label>Nom de l'entreprise<input name="company" autocomplete="organization" required maxlength="160" /></label>
-          <label>Votre nom<input name="contactName" autocomplete="name" required maxlength="160" /></label>
-          <label>Téléphone<input name="phone" type="tel" autocomplete="tel" required maxlength="30" /></label>
-          <label>Adresse e-mail<input name="email" type="email" autocomplete="email" required maxlength="254" /></label>
-          <label class="full-field">Service concerné
-            <select name="service" required>
-              <option value="" disabled selected>Choisissez un service</option>
-              <option>Placement de personnel</option>
-              <option>Entretien des locaux</option>
-              <option>Commerce général</option>
-              <option>Prestations de services</option>
-              <option>Transport et logistique</option>
-              <option>Négoce et représentation</option>
-              <option>Prestations immobilières</option>
-              <option>BTP</option>
-              <option>Plusieurs services</option>
-            </select>
-          </label>
-          <label class="full-field">Votre besoin<textarea name="message" rows="4" required maxlength="1000"></textarea></label>
-          <label class="full-field"><input name="consent" type="checkbox" required /> J'accepte que FELFER SARL utilise ces informations pour répondre à ma demande.</label>
-        </div>
-        <p class="profile-visibility-hint" id="felfer-request-feedback" role="status" hidden></p>
-        <button class="button button-dark button-full" type="submit">Envoyer à FELFER SARL <span aria-hidden="true">→</span></button>
-      </form>
-    </dialog>
 
     <dialog class="app-dialog" id="apply-dialog" aria-labelledby="apply-title">
       <form class="dialog-form" id="apply-form">

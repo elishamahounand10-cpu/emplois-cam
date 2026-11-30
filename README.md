@@ -31,9 +31,6 @@ Dans les paramètres du dépôt GitHub, ouvrez **Pages**, sélectionnez **Deploy
 
 ## Fonctionnalités de la maquette
 
-- Présence de FELFER SARL comme partenaire vérifiable : services publics issus du site officiel et lien vers son formulaire de devis.
-- Envoi du formulaire de devis via une fonction serveur Netlify vers l'API publique FELFER SARL, sans transfert direct depuis le navigateur ni clé secrète côté front-end.
-- Les demandes reçues dans l'administration FELFER SARL ne sont pas accessibles à Emploi Cam sans session administrateur authentifiée ; elles ne sont pas affichées automatiquement.
 - Recherche par métier, entreprise, ville, domaine et compétence.
 - Filtrage des offres par ville.
 - Enregistrement d'offres, suivi de candidatures et édition d'un profil de démonstration.
