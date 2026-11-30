@@ -66,6 +66,7 @@ const translations = {
   fr: {
     settings: "Paramètres", language: "Langue", theme: "Thème", themeSystem: "Selon l'appareil", themeLight: "Clair", themeDark: "Sombre", themeGray: "Gris",
     student: "Étudiant", employer: "Entreprise", login: "Connexion", discover: "Découvrir", forYou: "Pour vous", internships: "Stages", jobs: "Emplois",
+    logout: "Déconnexion",
     workStudy: "Alternance", mySpace: "Mon espace", saved: "Enregistrés", myApplications: "Mes candidatures", dashboard: "Tableau de bord", myOffers: "Mes offres", home: "Accueil", allOffers: "Toutes mes propositions",
     topSearchPlaceholder: "Métier, compétence ou entreprise", candidateEyebrow: "LA RENCONTRE QUI CHANGE TOUT", candidateTitle: "Votre prochain chapitre<br />commence <span>ici.</span>",
     candidateIntro: "Les bonnes opportunités n'attendent pas. Trouvez celle qui vous ressemble.", heroSearchPlaceholder: "Ex. développeur, marketing, comptabilité...", search: "Rechercher", popular: "Populaires :",
@@ -99,6 +100,7 @@ const translations = {
   en: {
     settings: "Settings", language: "Language", theme: "Theme", themeSystem: "Use device setting", themeLight: "Light", themeDark: "Dark", themeGray: "Gray",
     student: "Student", employer: "Employer", login: "Sign in", discover: "Discover", forYou: "For you", internships: "Internships", jobs: "Jobs",
+    logout: "Sign out",
     workStudy: "Work-study", mySpace: "My space", saved: "Saved", myApplications: "My applications", dashboard: "Dashboard", myOffers: "My jobs", home: "Home", allOffers: "All my listings",
     topSearchPlaceholder: "Job, skill, or company", candidateEyebrow: "THE CONNECTION THAT CHANGES EVERYTHING", candidateTitle: "Your next chapter<br />starts <span>here.</span>",
     candidateIntro: "Great opportunities don't wait. Find the one that's right for you.", heroSearchPlaceholder: "e.g. developer, marketing, accounting...", search: "Search", popular: "Popular:",
@@ -618,6 +620,17 @@ function showPortal() {
   history.pushState(null, "", url);
   syncPortal();
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function logout() {
+  document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
+  document.querySelector("#candidate-login-form").reset();
+  document.querySelector("#student-password-field").hidden = true;
+  document.querySelector("#student-login-password").required = false;
+  document.querySelector("#student-login-feedback").hidden = true;
+  document.querySelector("#employer-login-form").reset();
+  document.querySelector("#employer-login-feedback").hidden = true;
+  showPortal();
 }
 
 function showApplication() {
