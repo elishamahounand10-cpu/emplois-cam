@@ -23,7 +23,7 @@ Ouvrez ensuite <http://localhost:4173/?espace=etudiant&vue=connexion> ou <http:/
 
 Le dépôt GitHub du projet est <https://github.com/elishamahounand10-cpu/emplois-cam>. Dans Netlify, choisissez **Add new site** puis **Import an existing project**, connectez GitHub et sélectionnez `elishamahounand10-cpu/emplois-cam`. Le fichier `netlify.toml` configure le dossier publié (`.`) ; aucun outil de compilation n'est nécessaire. Après le premier déploiement, Netlify fournira une adresse publique en `https://<nom-du-site>.netlify.app`.
 
-Les pages des deux espaces sont accessibles avec les paramètres `?espace=etudiant&vue=connexion` et `?espace=entreprise&vue=connexion`. L'adresse Netlify permettra d'y accéder depuis un téléphone ou un autre appareil connecté à Internet. Ce site est une maquette publique : ne publiez ni ne saisissez de vrais mots de passe, pièces d'identité ou informations personnelles. Une protection fiable par mot de passe doit être configurée côté hébergeur et ne peut pas être ajoutée uniquement dans les fichiers front-end.
+Les pages des deux espaces sont accessibles avec les paramètres `?espace=etudiant&vue=connexion` et `?espace=entreprise&vue=connexion`. L'adresse Netlify permettra d'y accéder depuis un téléphone ou un autre appareil connecté à Internet. Les comptes étudiants ne fonctionneront qu'après configuration du projet Supabase. L'espace entreprise reste une démonstration : n'y saisissez pas de vrai mot de passe ni de document personnel.
 
 ## Publier sur GitHub Pages
 
@@ -43,11 +43,17 @@ Dans les paramètres du dépôt GitHub, ouvrez **Pages**, sélectionnez **Deploy
 - Notifications locales liées aux actions et aux deux espaces.
 - Interface adaptée aux mobiles et ajout à l'écran d'accueil sur les navigateurs compatibles.
 - Deux manifestes PWA distincts : `manifest.webmanifest` pour les étudiants et `entreprise.webmanifest` pour les recruteurs.
-- Pages d'accueil et formulaires de connexion/inscription de démonstration propres aux étudiants et aux employeurs.
+- Formulaires d'inscription et de connexion Supabase pour les étudiants; parcours de démonstration pour les entreprises.
 - Shell de l'application disponible hors connexion après une première visite en ligne.
+
+## Configurer les comptes étudiants Supabase
+
+Créez un projet Supabase, puis dans **Project Settings → API** copiez l'URL du projet et sa clé publique `publishable` (ou l'ancienne clé `anon`). Renseignez uniquement ces deux valeurs dans `supabase-config.js`. N'insérez jamais une clé `service_role` ou une clé secrète dans le site.
+
+Dans **Authentication → URL Configuration**, définissez l'URL du site comme URL principale et ajoutez `https://elishamahounand10-cpu.github.io/emplois-cam/?espace=etudiant` aux URL de redirection autorisées. Activez la confirmation des adresses e-mail et configurez un SMTP personnalisé avec un domaine/adresse d'expédition vérifié. Le SMTP d'essai de Supabase ne livre qu'aux adresses des membres du projet; il ne permet donc pas les inscriptions publiques. Tant que le SMTP n'est pas configuré, les inscriptions pour tous les étudiants ne fonctionneront pas.
 
 ## Limites de cette version
 
-Cette version est un prototype front-end, pas un service de recrutement : les formulaires de connexion n'ouvrent pas de session et n'envoient ni ne conservent les mots de passe. Les inscriptions et la récupération de compte sont des maquettes sans création de compte ni envoi de courriel. Les entreprises et profils affichés à titre d'exemple sont fictifs et explicitement non vérifiés. Les profils étudiants restent privés tant que leur propriétaire ne les rend pas publics. Les demandes de recrutement, demandes de vérification et annonces sont seulement stockées localement ; aucune demande n'est transmise à un étudiant, aucun courriel de validation n'est envoyé, aucune personne ne les examine, et aucune annonce n'est publiée. Les pièces sélectionnées dans le formulaire étudiant ne sont ni lues ni téléversées et sont oubliées à la fermeture du formulaire. Les notifications ne sont pas des push ni des courriels. Le compteur de postes est une simulation locale, pas un registre de recrutements fiable.
+Cette version est un prototype front-end, pas un service de recrutement. Les comptes étudiants sont gérés par Supabase Auth lorsque le projet est configuré. Le profil de l'application, les favoris, candidatures, demandes de vérification et annonces restent stockés localement sur chaque appareil et ne sont pas synchronisés. Les comptes entreprise restent une démonstration. Les entreprises et profils affichés à titre d'exemple sont fictifs et explicitement non vérifiés. Les demandes de recrutement, demandes de vérification et annonces ne sont pas transmises; aucune personne ne les examine et aucune annonce n'est publiée. Les pièces sélectionnées dans le formulaire étudiant ne sont ni lues ni téléversées et sont oubliées à la fermeture du formulaire. Les notifications ne sont pas des push ni des courriels. Le compteur de postes est une simulation locale, pas un registre de recrutements fiable.
 
 Ne saisissez et ne joignez pas de données personnelles ou de documents réels dans cette maquette. Avant un lancement public, il faut un backend HTTPS et une base de données avec contrôle d'accès, authentification, stockage chiffré des justificatifs, procédure d'examen et d'approbation par une équipe habilitée, validation des contacts et des domaines d'entreprise, application atomique des candidatures et des places restantes, notifications serveur (courriel et push), règles de conservation et procédure de suppression des documents.

@@ -11,8 +11,9 @@
     <title>Emploi Cam — Le prochain chapitre commence ici</title>
     <link rel="icon" href="./assets/icon.svg" type="image/svg+xml" />
     <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="stylesheet" href="./styles.css?v=6" />
-    <script src="./app.js?v=6" defer></script>
+    <link rel="stylesheet" href="./styles.css?v=7" />
+    <script src="./supabase-config.js?v=1" defer></script>
+    <script src="./app.js?v=7" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Aller au contenu</a>
@@ -57,16 +58,16 @@
             </div>
             <p class="portal-prompt" data-portal-prompt>Ouvrez une session pour accéder à votre espace étudiant.</p>
 
-            <form class="portal-login-form" id="candidate-login-form" novalidate>
+            <form class="portal-login-form" id="candidate-login-form">
               <label for="student-login-email">Courriel</label>
               <div class="portal-input-wrap"><span aria-hidden="true">@</span><input id="student-login-email" name="email" type="email" autocomplete="email" required maxlength="120" placeholder="vous@exemple.cm" /></div>
-              <div id="student-password-field" hidden>
+              <div id="student-password-field">
                 <label for="student-login-password">Mot de passe</label>
-                <div class="portal-input-wrap"><span aria-hidden="true">●</span><input id="student-login-password" name="password" type="password" autocomplete="current-password" maxlength="128" placeholder="Mot de passe" /></div>
+                <div class="portal-input-wrap"><span aria-hidden="true">●</span><input id="student-login-password" name="password" type="password" autocomplete="current-password" required maxlength="128" placeholder="Mot de passe" /></div>
               </div>
-              <button class="portal-submit student-submit" id="student-login-submit" type="submit">Suivant <span aria-hidden="true">→</span></button>
+              <button class="portal-submit student-submit" id="student-login-submit" type="submit">Se connecter <span aria-hidden="true">→</span></button>
               <p class="portal-feedback" id="student-login-feedback" role="status" hidden></p>
-              <p class="portal-demo-warning">Connexion de démonstration : aucun compte n'est vérifié et vos identifiants ne sont ni envoyés ni enregistrés. N'utilisez pas votre vrai mot de passe.</p>
+              <p class="portal-demo-warning" id="student-auth-notice">Les comptes étudiants seront activés après configuration de Supabase.</p>
               <div class="portal-register-row"><span>Pas encore de compte ?</span><button type="button" data-action="register-candidate">Créer un compte étudiant</button></div>
             </form>
 
@@ -671,7 +672,7 @@
     </dialog>
 
     <dialog class="app-dialog portal-register-dialog" id="register-candidate-dialog" aria-labelledby="register-candidate-title">
-      <form class="dialog-form portal-register-form" id="register-candidate-form" novalidate>
+      <form class="dialog-form portal-register-form" id="register-candidate-form">
         <button class="dialog-close" type="button" data-close-dialog aria-label="Fermer">×</button>
         <span class="dialog-kicker">ESPACE ÉTUDIANT</span>
         <h2 id="register-candidate-title">Créez votre compte étudiant.</h2>
@@ -681,8 +682,10 @@
           <label>Courriel<input name="email" required type="email" maxlength="120" autocomplete="email" placeholder="vous@exemple.cm" /></label>
           <label class="full-field">Établissement<input name="school" required maxlength="120" placeholder="Votre établissement" /></label>
           <label class="full-field">Téléphone mobile<input name="phone" required type="tel" inputmode="tel" maxlength="24" placeholder="+237 6XX XXX XXX" /></label>
+          <label>Mot de passe<input name="password" required type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="8 caractères minimum" /></label>
+          <label>Confirmer le mot de passe<input name="passwordConfirmation" required type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="Saisissez-le à nouveau" /></label>
         </div>
-        <p class="local-data-notice"><span aria-hidden="true">i</span> Compte de démonstration uniquement : il sera créé dans ce navigateur. Aucun compte réel ne sera créé et vos renseignements personnels ne seront pas sauvegardés.</p>
+        <p class="local-data-notice" id="student-registration-notice"><span aria-hidden="true">i</span> L'inscription sera disponible après configuration de Supabase.</p>
         <p class="portal-feedback" role="status" hidden></p>
         <button class="button button-dark button-full" type="submit">Créer mon compte <span aria-hidden="true">→</span></button>
       </form>

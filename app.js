@@ -172,10 +172,13 @@ function readDemoSession(accounts) {
 
 const demoAccounts = readDemoAccounts();
 const demoSessionRole = readDemoSession(demoAccounts);
+const activeDemoSessionRole = demoSessionRole === "employer" ? "employer" : null;
+
+if (demoSessionRole === "candidate") writeStorage(STORAGE_KEYS.demoSession, null);
 
 const state = {
-  mode: demoSessionRole ?? (new URLSearchParams(location.search).get("espace") === "entreprise" ? "employer" : "candidate"),
-  authPage: !demoSessionRole && new URLSearchParams(location.search).get("vue") === "connexion",
+  mode: activeDemoSessionRole ?? (new URLSearchParams(location.search).get("espace") === "entreprise" ? "employer" : "candidate"),
+  authPage: !activeDemoSessionRole && new URLSearchParams(location.search).get("vue") === "connexion",
   view: "all",
   employerView: "dashboard",
   kind: "all",
@@ -191,6 +194,11 @@ const state = {
   notifications: readStorage(STORAGE_KEYS.notifications, { candidate: [], employer: [] }),
   settings: readStorage(STORAGE_KEYS.settings, { language: "fr", theme: "system" }),
   companyRequests: readStorage(STORAGE_KEYS.companyRequests, []),
+  demoAccounts,
+  sessionRole: activeDemoSessionRole,
+  studentAuthUser: null,
+  supabaseClient: null,
+  supabaseClientPromise: null,
   activeJobId: null,
   hireJobId: null,
 };
@@ -612,6 +620,12 @@ function syncPortal({ updateUrl = false } = {}) {
   document.querySelector(".portal-prompt").textContent = state.mode === "candidate"
     ? "Ouvrez une session pour accéder à votre espace étudiant."
     : "Ouvrez une session pour accéder à votre espace employeur.";
+  document.querySelector("#student-auth-notice").textContent = supabaseConfigured()
+    ? "Connexion sécurisée par e-mail. Votre mot de passe est vérifié par Supabase et n'est pas stocké par Emploi Cam."
+    : "Les comptes étudiants seront activés après configuration de Supabase.";
+  document.querySelector("#student-registration-notice").lastChild.textContent = supabaseConfigured()
+    ? " Un e-mail de confirmation sera envoyé. Votre mot de passe est géré de façon sécurisée par Supabase."
+    : " L'inscription sera disponible après configuration de Supabase.";
   document.querySelector("#candidate-login-form").hidden = state.mode !== "candidate";
   document.querySelector("#employer-login-form").hidden = state.mode !== "employer";
   document.querySelectorAll(".portal-extra-links").forEach((section) => {
@@ -649,15 +663,92 @@ function syncLogoutButtons() {
 
 function resetPortalForms() {
   document.querySelector("#candidate-login-form").reset();
-  document.querySelector("#student-password-field").hidden = true;
-  document.querySelector("#student-login-password").required = false;
-  document.querySelector("#student-login-submit").innerHTML = 'Suivant <span aria-hidden="true">→</span>';
+  document.querySelector("#student-login-submit").innerHTML = 'Se connecter <span aria-hidden="true">→</span>';
   document.querySelector("#student-login-feedback").hidden = true;
   document.querySelector("#employer-login-form").reset();
   document.querySelector("#employer-login-feedback").hidden = true;
 }
 
+function supabaseConfigured() {
+  const config = window.EMPLOI_CAM_SUPABASE;
+  return Boolean(config?.url?.trim() && config?.publishableKey?.trim());
+}
+
+async function getSupabaseClient() {
+  const config = window.EMPLOI_CAM_SUPABASE;
+  if (!config?.url?.trim() || !config?.publishableKey?.trim()) {
+    throw new Error("Les comptes étudiants ne sont pas encore configurés. L'administrateur doit relier le site à Supabase.");
+  }
+  if (!state.supabaseClientPromise) {
+    state.supabaseClientPromise = import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm")
+      .then(({ createClient }) => {
+        state.supabaseClient = createClient(config.url.trim(), config.publishableKey.trim(), {
+          auth: {
+            autoRefreshToken: true,
+            detectSessionInUrl: true,
+            persistSession: true,
+            storageKey: "emploi-cam.supabase.auth.v1",
+          },
+        });
+        return state.supabaseClient;
+      })
+      .catch((error) => {
+        state.supabaseClientPromise = null;
+        throw error;
+      });
+  }
+  return state.supabaseClientPromise;
+}
+
+function studentRedirectUrl() {
+  const url = new URL(location.href);
+  url.searchParams.set("espace", "etudiant");
+  url.searchParams.delete("vue");
+  return url.toString();
+}
+
+function setStudentAuthUser(user) {
+  state.studentAuthUser = user ?? null;
+  if (user) {
+    state.sessionRole = "candidate";
+    writeStorage(STORAGE_KEYS.demoSession, null);
+    const fullName = user.user_metadata?.full_name;
+    if (!state.profile.name?.trim() && typeof fullName === "string") {
+      state.profile = { ...state.profile, name: fullName };
+      syncProfile();
+    }
+    if (state.mode !== "candidate") setMode("candidate", { updateUrl: false });
+    if (state.authPage) showApplication();
+  } else if (state.sessionRole === "candidate") {
+    state.sessionRole = null;
+  }
+  syncLogoutButtons();
+}
+
+async function initializeStudentAuth() {
+  if (!supabaseConfigured()) return;
+  try {
+    const client = await getSupabaseClient();
+    const { data, error } = await client.auth.getSession();
+    if (error) throw error;
+    if (data.session?.user) setStudentAuthUser(data.session.user);
+    client.auth.onAuthStateChange((event, session) => {
+      if (session?.user) {
+        setStudentAuthUser(session.user);
+      } else if (event === "SIGNED_OUT" && state.sessionRole === "candidate") {
+        setStudentAuthUser(null);
+        if (!state.authPage) showPortal();
+      }
+    });
+  } catch (error) {
+    console.error("Impossible de restaurer la session étudiant Supabase.", error);
+    const feedback = document.querySelector("#student-login-feedback");
+    setPortalFeedback(feedback, "Impossible de vérifier la session étudiant. Réessayez lorsque votre connexion sera rétablie.");
+  }
+}
+
 function startDemoSession(role) {
+  if (role !== "employer") return false;
   const demoAccounts = { ...state.demoAccounts, [role]: true };
   if (!writeStorage(STORAGE_KEYS.demoAccounts, demoAccounts)) return false;
   if (!writeStorage(STORAGE_KEYS.demoSession, role)) return false;
@@ -669,14 +760,27 @@ function startDemoSession(role) {
   return true;
 }
 
-function logout(role) {
+async function logout(role) {
   if (state.sessionRole !== role) return;
-  writeStorage(STORAGE_KEYS.demoSession, null);
-  state.sessionRole = null;
+  if (role === "candidate") {
+    try {
+      const client = await getSupabaseClient();
+      const { error } = await client.auth.signOut();
+      if (error) throw error;
+    } catch (error) {
+      console.error("Impossible de fermer la session étudiant.", error);
+      showToast(`Déconnexion impossible : ${error.message}`);
+      return;
+    }
+    setStudentAuthUser(null);
+  } else {
+    writeStorage(STORAGE_KEYS.demoSession, null);
+    state.sessionRole = null;
+  }
   syncLogoutButtons();
   document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
   resetPortalForms();
-  showPortal();
+  if (!state.authPage) showPortal();
 }
 
 function showApplication() {
@@ -694,32 +798,33 @@ function setPortalFeedback(element, message) {
   element.hidden = false;
 }
 
-function handleCandidateLogin(event) {
+async function handleCandidateLogin(event) {
   event.preventDefault();
   const form = event.currentTarget;
-  const email = form.elements.email;
-  const password = form.elements.password;
-  const passwordField = document.querySelector("#student-password-field");
+  if (!form.reportValidity()) return;
   const feedback = document.querySelector("#student-login-feedback");
-  if (!email.reportValidity()) return;
-  if (!state.demoAccounts.candidate) {
-    setPortalFeedback(feedback, "Aucun compte étudiant de démonstration n'existe dans ce navigateur. Créez d'abord un compte de démonstration.");
-    return;
+  const submitButton = document.querySelector("#student-login-submit");
+  submitButton.disabled = true;
+  submitButton.textContent = "Connexion…";
+  feedback.hidden = true;
+  try {
+    const client = await getSupabaseClient();
+    const { data, error } = await client.auth.signInWithPassword({
+      email: form.elements.email.value.trim(),
+      password: form.elements.password.value,
+    });
+    if (error) throw error;
+    if (!data.session || !data.user) throw new Error("Aucune session étudiant n'a été ouverte.");
+    setStudentAuthUser(data.user);
+    resetPortalForms();
+    showToast("Connexion étudiant réussie.");
+  } catch (error) {
+    console.error("Échec de la connexion étudiant.", error);
+    setPortalFeedback(feedback, error.message || "Connexion impossible. Vérifiez vos identifiants et réessayez.");
+  } finally {
+    submitButton.disabled = false;
+    submitButton.innerHTML = 'Se connecter <span aria-hidden="true">→</span>';
   }
-  if (!passwordField.hidden) {
-    password.required = true;
-    if (!password.reportValidity()) return;
-    if (startDemoSession("candidate")) {
-      resetPortalForms();
-      showToast("Session de démonstration étudiant ouverte. Aucun mot de passe n'a été vérifié ou enregistré.");
-    }
-    return;
-  }
-  passwordField.hidden = false;
-  password.required = true;
-  document.querySelector("#student-login-submit").innerHTML = 'Ouvrir une session <span aria-hidden="true">→</span>';
-  setPortalFeedback(feedback, "Compte de démonstration trouvé. Entrez un mot de passe pour continuer ; il ne sera ni vérifié ni conservé.");
-  password.focus();
 }
 
 function handleEmployerLogin(event) {
@@ -740,11 +845,66 @@ function handleEmployerLogin(event) {
   }
 }
 
+async function registerStudent(form) {
+  const password = form.elements.password;
+  const passwordConfirmation = form.elements.passwordConfirmation;
+  passwordConfirmation.setCustomValidity(password.value === passwordConfirmation.value
+    ? ""
+    : "Les deux mots de passe ne correspondent pas.");
+  if (!form.reportValidity()) return;
+
+  const feedback = form.querySelector(".portal-feedback");
+  const submitButton = form.querySelector('button[type="submit"]');
+  const formData = new FormData(form);
+  submitButton.disabled = true;
+  submitButton.textContent = "Création du compte…";
+  feedback.hidden = true;
+  try {
+    const client = await getSupabaseClient();
+    const { data, error } = await client.auth.signUp({
+      email: String(formData.get("email")).trim(),
+      password: String(formData.get("password")),
+      options: {
+        data: {
+          full_name: String(formData.get("name")).trim(),
+          school: String(formData.get("school")).trim(),
+          phone: String(formData.get("phone")).trim(),
+          role: "candidate",
+        },
+        emailRedirectTo: studentRedirectUrl(),
+      },
+    });
+    if (error) throw error;
+
+    password.value = "";
+    passwordConfirmation.value = "";
+    if (data.session && data.user) {
+      setStudentAuthUser(data.user);
+      form.reset();
+      form.closest("dialog").close();
+      resetPortalForms();
+      showToast("Compte étudiant créé et session ouverte.");
+    } else {
+      setPortalFeedback(feedback, "Compte créé. Ouvrez le lien de confirmation envoyé par e-mail, puis revenez vous connecter.");
+    }
+  } catch (error) {
+    console.error("Échec de la création du compte étudiant.", error);
+    setPortalFeedback(feedback, error.message || "Impossible de créer le compte. Vérifiez les informations et réessayez.");
+  } finally {
+    submitButton.disabled = false;
+    submitButton.innerHTML = 'Créer mon compte <span aria-hidden="true">→</span>';
+  }
+}
+
 function handleRegistration(event) {
   event.preventDefault();
   const form = event.currentTarget;
   if (!form.reportValidity()) return;
-  const role = form.id === "register-employer-form" ? "employer" : "candidate";
+  if (form.id === "register-candidate-form") {
+    registerStudent(form);
+    return;
+  }
+  const role = "employer";
   if (!startDemoSession(role)) return;
   form.reset();
   resetPortalForms();
@@ -1384,7 +1544,8 @@ window.addEventListener("storage", (event) => {
     || event.key === STORAGE_KEYS.companyJobs;
   if (event.key === STORAGE_KEYS.demoAccounts) state.demoAccounts = readDemoAccounts();
   if (event.key === STORAGE_KEYS.demoSession) {
-    state.sessionRole = readDemoSession(state.demoAccounts);
+    const demoRole = readDemoSession(state.demoAccounts);
+    state.sessionRole = demoRole === "employer" ? "employer" : null;
     if (state.sessionRole) {
       setMode(state.sessionRole);
       if (state.authPage) showApplication();
@@ -1424,6 +1585,7 @@ renderJobs();
 renderCompanyDashboard();
 setMode(state.mode, { updateUrl: false });
 syncPortal();
+initializeStudentAuth();
 
 countdownTimer = window.setInterval(updateCountdowns, 1000);
 window.addEventListener("pagehide", () => window.clearInterval(countdownTimer));
