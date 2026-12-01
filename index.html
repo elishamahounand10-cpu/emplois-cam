@@ -11,9 +11,9 @@
     <title>Emploi Cam — Le prochain chapitre commence ici</title>
     <link rel="icon" href="./assets/icon.svg" type="image/svg+xml" />
     <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="stylesheet" href="./styles.css?v=7" />
+    <link rel="stylesheet" href="./styles.css?v=10" />
     <script src="./supabase-config.js?v=1" defer></script>
-    <script src="./app.js?v=7" defer></script>
+    <script src="./app.js?v=10" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Aller au contenu</a>
@@ -327,6 +327,19 @@
             <span class="banner-index" aria-hidden="true">01 / 03</span>
           </section>
 
+          <section class="recruiting-section" aria-labelledby="recruiting-title">
+            <div class="recruiting-heading">
+              <div>
+                <span class="section-kicker"><span class="live-dot"></span><span data-i18n="recruitingEmployers">ENTREPRISES QUI RECRUTENT</span></span>
+                <h2 id="recruiting-title" data-i18n="recruitingEmployersTitle">Découvrez les employeurs</h2>
+                <p class="section-description" data-i18n="recruitingEmployersDescription">Choisissez une entreprise pour voir ses opportunités disponibles.</p>
+              </div>
+              <span class="recruiting-count" id="recruiting-company-count"></span>
+            </div>
+            <div class="recruiting-companies" id="recruiting-companies" aria-live="polite"></div>
+            <p class="recruiting-note" id="recruiting-note" data-i18n="recruitersDemoNotice">Les entreprises et offres d’exemple sont fictives.</p>
+          </section>
+
           <section class="discovery-section" aria-labelledby="section-title">
             <div class="section-heading">
               <div>
@@ -344,28 +357,43 @@
                 <button class="filter-chip" type="button" data-kind="emploi" aria-pressed="false" data-i18n="jobs">Emploi</button>
                 <button class="filter-chip" type="button" data-kind="alternance" aria-pressed="false" data-i18n="workStudy">Alternance</button>
               </div>
-              <label class="location-filter">
-                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16 8.3c0 4.2-6 9-6 9s-6-4.8-6-9a6 6 0 1 1 12 0Z" stroke="currentColor" stroke-width="1.5" /><circle cx="10" cy="8" r="2" stroke="currentColor" stroke-width="1.5" /></svg>
-                <span class="sr-only">Filtrer par ville</span>
-                <select id="location-filter" aria-label="Filtrer par ville">
-                  <option value="all" data-i18n="allCities">Toutes les villes</option>
-                  <option value="Bamenda">Bamenda</option>
-                  <option value="Bafoussam">Bafoussam</option>
-                  <option value="Bertoua">Bertoua</option>
-                  <option value="Buea">Buea</option>
-                  <option value="Douala">Douala</option>
-                  <option value="Dschang">Dschang</option>
-                  <option value="Ebolowa">Ebolowa</option>
-                  <option value="Garoua">Garoua</option>
-                  <option value="Kribi">Kribi</option>
-                  <option value="Limbe">Limbe</option>
-                  <option value="Maroua">Maroua</option>
-                  <option value="Ngaoundéré">Ngaoundéré</option>
-                  <option value="Yaoundé">Yaoundé</option>
-                  <option value="À distance">À distance</option>
-                </select>
-                <svg class="select-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" /></svg>
-              </label>
+              <div class="filter-controls">
+                <label class="location-filter">
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M16 8.3c0 4.2-6 9-6 9s-6-4.8-6-9a6 6 0 1 1 12 0Z" stroke="currentColor" stroke-width="1.5" /><circle cx="10" cy="8" r="2" stroke="currentColor" stroke-width="1.5" /></svg>
+                  <span class="sr-only">Filtrer par ville</span>
+                  <select id="location-filter" aria-label="Filtrer par ville">
+                    <option value="all" data-i18n="allCities">Toutes les villes</option>
+                    <option value="Bamenda">Bamenda</option>
+                    <option value="Bafoussam">Bafoussam</option>
+                    <option value="Bertoua">Bertoua</option>
+                    <option value="Buea">Buea</option>
+                    <option value="Douala">Douala</option>
+                    <option value="Dschang">Dschang</option>
+                    <option value="Ebolowa">Ebolowa</option>
+                    <option value="Garoua">Garoua</option>
+                    <option value="Kribi">Kribi</option>
+                    <option value="Limbe">Limbe</option>
+                    <option value="Maroua">Maroua</option>
+                    <option value="Ngaoundéré">Ngaoundéré</option>
+                    <option value="Yaoundé">Yaoundé</option>
+                    <option value="À distance">À distance</option>
+                  </select>
+                  <svg class="select-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" /></svg>
+                </label>
+                <label class="location-filter">
+                  <span class="sr-only" data-i18n="filterByDomain">Filtrer par domaine</span>
+                  <select id="category-filter"></select>
+                  <svg class="select-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" /></svg>
+                </label>
+                <label class="location-filter">
+                  <span class="sr-only" data-i18n="sortListings">Trier les offres</span>
+                  <select id="sort-filter">
+                    <option value="recent" data-i18n="sortNewest">Plus récentes</option>
+                    <option value="closing" data-i18n="sortClosing">Fin prochaine</option>
+                  </select>
+                  <svg class="select-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" /></svg>
+                </label>
+              </div>
             </div>
 
             <div class="job-grid" id="job-listings" aria-live="polite"></div>
@@ -456,6 +484,7 @@
               <span class="profile-check" aria-label="Profil à compléter">↗</span>
             </div>
             <button type="button" class="button button-dark button-full" data-action="profile">Compléter mon profil <span aria-hidden="true">→</span></button>
+            <button type="button" class="button button-outline button-full" data-action="export-cv" data-i18n="previewCv">Prévisualiser mon CV</button>
             <div class="privacy-hint"><span aria-hidden="true">⌑</span> Vos informations restent sur cet appareil.</div>
           </section>
 
@@ -555,7 +584,12 @@
         <div class="form-grid">
           <label><span data-i18n="displayName">Nom affiché</span><input name="name" autocomplete="name" maxlength="60" placeholder="Ex. Alex M." /></label>
           <label><span data-i18n="city">Ville</span><select name="city"><option value="" data-i18n="chooseCity">Choisir une ville</option><option>Douala</option><option>Yaoundé</option><option>Bafoussam</option><option data-i18n="other">Autre</option></select></label>
+          <label class="full-field"><span data-i18n="school">Établissement</span><input name="school" maxlength="120" placeholder="Université ou école" data-i18n-placeholder="schoolPlaceholder" /></label>
+          <label><span data-i18n="profileEmail">Adresse e-mail</span><input name="email" type="email" autocomplete="email" maxlength="120" placeholder="vous@exemple.cm" /></label>
+          <label><span data-i18n="profilePhone">Téléphone</span><input name="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="+237 6XX XXX XXX" /></label>
           <label class="full-field"><span data-i18n="specialty">Spécialité ou domaine</span><input name="role" maxlength="80" placeholder="Ex. Étudiant en informatique" data-i18n-placeholder="rolePlaceholder" /></label>
+          <label class="full-field"><span data-i18n="profileSummary">Présentation</span><textarea name="summary" rows="3" maxlength="500" placeholder="Présentez brièvement votre objectif professionnel." data-i18n-placeholder="profileSummaryPlaceholder"></textarea></label>
+          <label class="full-field"><span data-i18n="profileExperience">Projets et expérience</span><textarea name="experience" rows="3" maxlength="700" placeholder="Stages, projets scolaires, réalisations…" data-i18n-placeholder="profileExperiencePlaceholder"></textarea></label>
           <label class="full-field"><span data-i18n="skills">Compétences</span><textarea name="skills" rows="2" maxlength="200" placeholder="Ex. Développement web, communication, Excel" data-i18n-placeholder="skillsPlaceholder"></textarea></label>
           <label class="full-field"><span data-i18n="profileVisibility">Visibilité du profil</span><select name="visibility"><option value="private" data-i18n="privateProfile">Privé — visible uniquement par vous</option><option value="public" data-i18n="publicProfile">Public — visible dans la boutique employeur</option></select></label>
         </div>
@@ -564,9 +598,25 @@
         <button class="button button-outline button-full student-verification-button" type="button" data-action="student-verification" data-i18n="verifyStudent">Vérifier mon statut étudiant</button>
         <p class="form-footnote" data-i18n="profileStorageNotice">Les informations de profil sont conservées dans le stockage local. Les documents officiels ne sont jamais enregistrés dans cette maquette.</p>
         <button class="button button-dark button-full" type="submit"><span data-i18n="saveProfile">Enregistrer mon profil</span> <span aria-hidden="true">→</span></button>
+        <button class="button button-outline button-full" type="button" data-action="export-cv" data-i18n="previewCv">Prévisualiser mon CV</button>
         <button class="button button-outline button-full" type="button" data-action="logout" data-logout-role="candidate" data-i18n="logout" hidden>Déconnexion</button>
       </form>
     </dialog>
+
+    <dialog class="app-dialog cv-dialog" id="cv-dialog" aria-labelledby="cv-dialog-title">
+      <div class="dialog-form">
+        <button class="dialog-close" type="button" data-close-dialog aria-label="Fermer">×</button>
+        <span class="dialog-kicker" data-i18n="studentCv">CV ÉTUDIANT</span>
+        <h2 id="cv-dialog-title" data-i18n="cvPreviewTitle">Aperçu de votre CV</h2>
+        <p class="dialog-description cv-preview-notice" data-i18n="cvPrivacyNote">Aperçu local uniquement : rien n’est envoyé. Utilisez l’impression du navigateur pour enregistrer un PDF.</p>
+        <div class="cv-print-view" id="cv-print-view"></div>
+        <div class="cv-preview-actions">
+          <button class="button button-outline" type="button" data-close-dialog data-i18n="close">Fermer</button>
+          <button class="button button-dark" type="button" data-action="print-cv" data-i18n="printCv">Imprimer / Enregistrer en PDF</button>
+        </div>
+      </div>
+    </dialog>
+    <section class="cv-print-view cv-print-page" id="cv-print-page" aria-hidden="true" hidden></section>
 
     <dialog class="app-dialog" id="student-request-dialog" aria-labelledby="student-request-title">
       <form class="dialog-form" id="student-request-form">

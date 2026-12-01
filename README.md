@@ -6,6 +6,7 @@ Maquette responsive et installable de la plateforme du projet EMPLOI CAM, conçu
 
 - **Espace étudiant** : page d'accueil et de recherche. Installez l'application « Emploi Cam Étudiant » depuis l'espace étudiant.
 - **Espace entreprise** : tableau de bord séparé pour le profil employeur et le suivi des offres. Installez séparément l'application « Emploi Cam Recruteur » depuis l'espace entreprise.
+- **CV étudiant** : complétez votre profil, prévisualisez-le et imprimez-le ou enregistrez-le en PDF depuis le navigateur.
 
 Les deux raccourcis d'installation ouvrent les mêmes ressources front-end mais directement dans l'espace correspondant.
 
@@ -32,7 +33,8 @@ Dans les paramètres du dépôt GitHub, ouvrez **Pages**, sélectionnez **Deploy
 ## Fonctionnalités de la maquette
 
 - Recherche par métier, entreprise, ville, domaine et compétence.
-- Filtrage des offres par ville.
+- Filtrage des offres par type, ville et domaine, avec tri par date d'ajout ou de clôture.
+- Mise en avant des employeurs présents dans les offres disponibles, avec accès direct à leurs annonces.
 - Enregistrement d'offres, suivi de candidatures et édition d'un profil de démonstration.
 - Détail complet d'une offre avec date d'ajout, date d'expiration et compte à rebours actualisé chaque seconde.
 - Nombre de places restantes, favori accessible depuis une offre, et tableau de bord de suivi des propositions.
@@ -54,6 +56,6 @@ Dans **Authentication → URL Configuration**, définissez l'URL du site comme U
 
 ## Limites de cette version
 
-Cette version est un prototype front-end, pas un service de recrutement. Les comptes étudiants sont gérés par Supabase Auth lorsque le projet est configuré. Le profil de l'application, les favoris, candidatures, demandes de vérification et annonces restent stockés localement sur chaque appareil et ne sont pas synchronisés. Les comptes entreprise restent une démonstration. Les entreprises et profils affichés à titre d'exemple sont fictifs et explicitement non vérifiés. Les demandes de recrutement, demandes de vérification et annonces ne sont pas transmises; aucune personne ne les examine et aucune annonce n'est publiée. Les pièces sélectionnées dans le formulaire étudiant ne sont ni lues ni téléversées et sont oubliées à la fermeture du formulaire. Les notifications ne sont pas des push ni des courriels. Le compteur de postes est une simulation locale, pas un registre de recrutements fiable.
+Cette version est un prototype front-end, pas un service de recrutement. Les comptes étudiants sont gérés par Supabase Auth lorsque le projet est configuré. Le profil de l'application, les favoris, candidatures, demandes de vérification et annonces restent stockés localement sur chaque appareil et ne sont pas synchronisés. Le CV généré est prévisualisé et imprimé dans le navigateur; il n'est pas envoyé ni téléversé. Les comptes entreprise restent une démonstration. Les entreprises et profils affichés à titre d'exemple sont fictifs et explicitement non vérifiés. Les demandes de recrutement, demandes de vérification et annonces ne sont pas transmises; aucune personne ne les examine et aucune annonce n'est publiée. Les pièces sélectionnées dans le formulaire étudiant ne sont ni lues ni téléversées et sont oubliées à la fermeture du formulaire. Les notifications ne sont pas des push ni des courriels. Le compteur de postes est une simulation locale, pas un registre de recrutements fiable.
 
 Ne saisissez et ne joignez pas de données personnelles ou de documents réels dans cette maquette. Avant un lancement public, il faut un backend HTTPS et une base de données avec contrôle d'accès, authentification, stockage chiffré des justificatifs, procédure d'examen et d'approbation par une équipe habilitée, validation des contacts et des domaines d'entreprise, application atomique des candidatures et des places restantes, notifications serveur (courriel et push), règles de conservation et procédure de suppression des documents.

@@ -73,7 +73,9 @@ const translations = {
     topSearchPlaceholder: "Métier, compétence ou entreprise", candidateEyebrow: "LA RENCONTRE QUI CHANGE TOUT", candidateTitle: "Votre prochain chapitre<br />commence <span>ici.</span>",
     candidateIntro: "Les bonnes opportunités n'attendent pas. Trouvez celle qui vous ressemble.", heroSearchPlaceholder: "Ex. développeur, marketing, comptabilité...", search: "Rechercher", popular: "Populaires :",
     recentlyUpdated: "MIS À JOUR RÉCEMMENT", jobsForYou: "Des opportunités pour vous", jobsDescription: "Des offres choisies pour votre prochain défi.", verifiedOnly: "Offres publiées après vérification",
-    all: "Tout voir", allCities: "Toutes les villes",
+    all: "Tout voir", allCities: "Toutes les villes", allDomains: "Tous les domaines",
+    filterByDomain: "Filtrer par domaine", sortListings: "Trier les offres",
+    sortNewest: "Plus récentes", sortClosing: "Fin prochaine",
     wholeCountry: "Tout le pays", noJobs: "Aucune opportunité pour l'instant", tryOtherSearch: "Essayez un autre mot-clé ou élargissez votre recherche.", viewAllJobs: "Voir toutes les offres",
     jobDemoNotice: "Vous explorez une maquette interactive. Les offres affichées sont fictives et les actions restent dans votre navigateur.",
     recruiterSpace: "ESPACE RECRUTEUR", employerTitle: "Les bons talents commencent par la <span>confiance.</span>",
@@ -82,10 +84,20 @@ const translations = {
     startVerification: "Démarrer la vérification", offersRecorded: "Propositions enregistrées", pendingReview: "EN VÉRIFICATION", awaitingApproval: "En attente d'approbation",
     positionsFilled: "POSTES POURVUS", reportedByEmployer: "Déclarés par l'entreprise", recruitmentTracking: "SUIVI DU RECRUTEMENT", proposeJob: "Proposer une offre",
     emptyCompanyOffers: "Vos propositions et leurs statuts apparaîtront ici.",
-    profileIntroTitle: "Présentez-vous en quelques mots.", profileIntro: "Créez un profil de démonstration pour personnaliser votre expérience.",
+    profileIntroTitle: "Présentez-vous en quelques mots.", profileIntro: "Complétez votre profil pour personnaliser votre expérience et préparer un CV local.",
     displayName: "Nom affiché", city: "Ville", chooseCity: "Choisir une ville", other: "Autre", specialty: "Spécialité ou domaine", skills: "Compétences",
+    school: "Établissement", schoolPlaceholder: "Université ou école", profileEmail: "Adresse e-mail", profilePhone: "Téléphone",
+    profileSummary: "Présentation", profileSummaryPlaceholder: "Présentez brièvement votre objectif professionnel.",
+    profileExperience: "Projets et expérience", profileExperiencePlaceholder: "Stages, projets scolaires, réalisations…",
     rolePlaceholder: "Ex. Étudiant en informatique", skillsPlaceholder: "Ex. Développement web, communication, Excel", verifyStudent: "Vérifier mon statut étudiant",
-    profileStorageNotice: "Les informations de profil sont conservées dans le stockage local. Les documents officiels ne sont jamais enregistrés dans cette maquette.", saveProfile: "Enregistrer mon profil",
+    profileStorageNotice: "Le profil et le CV restent sur cet appareil. Votre e-mail et votre téléphone ne sont pas affichés dans le répertoire public; aucun CV n'est téléversé.", saveProfile: "Enregistrer mon profil",
+    previewCv: "Prévisualiser mon CV", studentCv: "CV ÉTUDIANT", cvPreviewTitle: "Aperçu de votre CV", cvPrivacyNote: "Aperçu local uniquement : rien n’est envoyé. Utilisez l’impression du navigateur pour enregistrer un PDF.", printCv: "Imprimer / Enregistrer en PDF", close: "Fermer",
+    cvAbout: "À propos", cvEducation: "Formation", cvExperience: "Projets et expérience",
+    cvMissingProfile: "Ajoutez votre nom et votre spécialité pour créer l'aperçu du CV.", cvPrintError: "L'impression du CV n'a pas pu démarrer.",
+    recruitingEmployers: "ENTREPRISES QUI RECRUTENT", recruitingEmployersTitle: "Découvrez les employeurs",
+    recruitingEmployersDescription: "Choisissez une entreprise pour voir ses opportunités disponibles.",
+    recruitersDemoNotice: "Les entreprises et offres affichées dans cette maquette sont fictives et ne sont pas vérifiées.",
+    sampleCompany: "Exemple", unverifiedCompany: "Non vérifiée",
     requestHistory: "Demandes enregistrées", requestHistoryTo: "Demande pour",
     studentShop: "Boutique étudiants", publicProfiles: "PROFILS PUBLICS", studentShopDescription: "Découvrez les profils qui ont choisi d'être visibles et contactez les talents adaptés à vos besoins.",
     searchStudents: "Rechercher un profil", searchStudentsPlaceholder: "Compétence, domaine ou ville…", noPublicProfiles: "Aucun profil public trouvé", tryAnotherSearch: "Essayez une autre recherche.",
@@ -107,7 +119,9 @@ const translations = {
     topSearchPlaceholder: "Job, skill, or company", candidateEyebrow: "THE CONNECTION THAT CHANGES EVERYTHING", candidateTitle: "Your next chapter<br />starts <span>here.</span>",
     candidateIntro: "Great opportunities don't wait. Find the one that's right for you.", heroSearchPlaceholder: "e.g. developer, marketing, accounting...", search: "Search", popular: "Popular:",
     recentlyUpdated: "RECENTLY UPDATED", jobsForYou: "Opportunities for you", jobsDescription: "Hand-picked listings for your next challenge.", verifiedOnly: "Listings published after review",
-    all: "View all", allCities: "All cities",
+    all: "View all", allCities: "All cities", allDomains: "All fields",
+    filterByDomain: "Filter by field", sortListings: "Sort listings",
+    sortNewest: "Newest first", sortClosing: "Closing soon",
     wholeCountry: "All locations", noJobs: "No opportunities right now", tryOtherSearch: "Try a different keyword or broaden your search.", viewAllJobs: "View all listings",
     jobDemoNotice: "You are exploring an interactive demo. Listings are fictional and actions stay in your browser.",
     recruiterSpace: "EMPLOYER WORKSPACE", employerTitle: "Great talent starts with <span>trust.</span>",
@@ -116,10 +130,20 @@ const translations = {
     startVerification: "Start verification", offersRecorded: "Listings recorded", pendingReview: "UNDER REVIEW", awaitingApproval: "Awaiting approval",
     positionsFilled: "POSITIONS FILLED", reportedByEmployer: "Reported by the employer", recruitmentTracking: "RECRUITMENT TRACKING", proposeJob: "Post a listing",
     emptyCompanyOffers: "Your listings and their statuses will appear here.",
-    profileIntroTitle: "Introduce yourself.", profileIntro: "Create a demo profile to personalize your experience.",
+    profileIntroTitle: "Introduce yourself.", profileIntro: "Complete your profile to personalize your experience and prepare a local CV.",
     displayName: "Display name", city: "City", chooseCity: "Choose a city", other: "Other", specialty: "Specialization or field", skills: "Skills",
+    school: "School", schoolPlaceholder: "University or school", profileEmail: "Email address", profilePhone: "Phone",
+    profileSummary: "Profile", profileSummaryPlaceholder: "Briefly describe your career goal.",
+    profileExperience: "Projects and experience", profileExperiencePlaceholder: "Internships, school projects, achievements…",
     rolePlaceholder: "e.g. Computer science student", skillsPlaceholder: "e.g. Web development, communications, Excel", verifyStudent: "Verify my student status",
-    profileStorageNotice: "Profile information is stored locally. Official documents are never saved in this demo.", saveProfile: "Save my profile",
+    profileStorageNotice: "Your profile and CV stay on this device. Your email and phone are not shown in the public directory; no CV is uploaded.", saveProfile: "Save my profile",
+    previewCv: "Preview my CV", studentCv: "STUDENT CV", cvPreviewTitle: "CV preview", cvPrivacyNote: "This preview stays on your device; nothing is sent. Use your browser's print option to save a PDF.", printCv: "Print / Save as PDF", close: "Close",
+    cvAbout: "About", cvEducation: "Education", cvExperience: "Projects and experience",
+    cvMissingProfile: "Add your name and specialization to create a CV preview.", cvPrintError: "Could not start printing the CV.",
+    recruitingEmployers: "HIRING EMPLOYERS", recruitingEmployersTitle: "Discover employers",
+    recruitingEmployersDescription: "Choose a company to browse its available opportunities.",
+    recruitersDemoNotice: "Companies and listings shown in this demo are fictional and unverified.",
+    sampleCompany: "Sample", unverifiedCompany: "Unverified",
     requestHistory: "Saved requests", requestHistoryTo: "Request for",
     studentShop: "Student directory", publicProfiles: "PUBLIC PROFILES", studentShopDescription: "Browse profiles that students chose to make public and contact talent that matches your needs.",
     searchStudents: "Search profiles", searchStudentsPlaceholder: "Skill, field, or city…", noPublicProfiles: "No public profiles found", tryAnotherSearch: "Try a different search.",
@@ -182,6 +206,8 @@ const state = {
   view: "all",
   employerView: "dashboard",
   kind: "all",
+  category: "all",
+  sort: "recent",
   query: "",
   location: "all",
   saved: readStorage(STORAGE_KEYS.saved, []),
@@ -458,28 +484,105 @@ function visibleJobs() {
     jobs = jobs.filter((job) => appliedIds.has(job.id));
   }
   if (state.kind !== "all") jobs = jobs.filter((job) => job.kind === state.kind);
+  if (state.category !== "all") jobs = jobs.filter((job) => job.category === state.category);
   if (state.location !== "all") jobs = jobs.filter((job) => job.city === state.location);
   const query = state.query.trim().toLocaleLowerCase("fr");
   if (query) {
     jobs = jobs.filter((job) => [job.title, job.company, job.city, job.category, ...(job.tags ?? [])]
       .join(" ").toLocaleLowerCase("fr").includes(query));
   }
+  jobs.sort((first, second) => {
+    const firstExpiry = new Date(first.expiresAt).getTime();
+    const secondExpiry = new Date(second.expiresAt).getTime();
+    if (state.sort === "closing") {
+      const currentTime = Date.now();
+      const firstExpired = !Number.isFinite(firstExpiry) || firstExpiry <= currentTime;
+      const secondExpired = !Number.isFinite(secondExpiry) || secondExpiry <= currentTime;
+      if (firstExpired !== secondExpired) return firstExpired ? 1 : -1;
+      return (Number.isFinite(firstExpiry) ? firstExpiry : Number.MAX_SAFE_INTEGER)
+        - (Number.isFinite(secondExpiry) ? secondExpiry : Number.MAX_SAFE_INTEGER);
+    }
+    const firstAdded = new Date(first.addedAt).getTime();
+    const secondAdded = new Date(second.addedAt).getTime();
+    return (Number.isFinite(secondAdded) ? secondAdded : 0) - (Number.isFinite(firstAdded) ? firstAdded : 0);
+  });
   return jobs;
+}
+
+function syncJobFilters() {
+  const categoryFilter = document.querySelector("#category-filter");
+  const categories = [...new Set(allCandidateJobs()
+    .map((job) => job.category?.trim())
+    .filter(Boolean))]
+    .sort((first, second) => first.localeCompare(second, currentLanguage()));
+  if (state.category !== "all" && !categories.includes(state.category)) state.category = "all";
+  categoryFilter.innerHTML = [
+    `<option value="all">${escapeHTML(text("allDomains"))}</option>`,
+    ...categories.map((category) => `<option value="${escapeHTML(category)}">${escapeHTML(category)}</option>`),
+  ].join("");
+  categoryFilter.value = state.category;
+  document.querySelector("#sort-filter").value = state.sort;
 }
 
 function renderJobs() {
   if (!jobList) return;
+  syncJobFilters();
+  renderRecruitingCompanies();
   const jobs = visibleJobs();
   jobList.innerHTML = jobs.map(jobCard).join("");
   jobList.hidden = jobs.length === 0;
   emptyState.hidden = jobs.length !== 0;
-  const isDefault = state.view === "all" && state.kind === "all" && state.query === "" && state.location === "all";
+  const isDefault = state.view === "all" && state.kind === "all" && state.category === "all" && state.query === "" && state.location === "all" && state.sort === "recent";
   document.querySelector("#results-summary").textContent = isDefault
     ? (currentLanguage() === "en" ? "Sample listings to explore the platform. They are not verified job postings." : "Des offres fictives pour découvrir la plateforme. Elles ne constituent pas des annonces vérifiées.")
     : (currentLanguage() === "en" ? `${jobs.length} opportunit${jobs.length === 1 ? "y" : "ies"} found.` : `${jobs.length} opportunité${jobs.length > 1 ? "s" : ""} trouvée${jobs.length > 1 ? "s" : ""}.`);
   document.querySelector("#saved-count").textContent = String(state.saved.length);
   document.querySelector('[data-kind="all"] .filter-count').textContent = String(allCandidateJobs().length);
   updateCountdowns();
+}
+
+function renderRecruitingCompanies() {
+  const container = document.querySelector("#recruiting-companies");
+  const currentJobs = allCandidateJobs().filter((job) => {
+    const expiresAt = new Date(job.expiresAt).getTime();
+    return Number.isFinite(expiresAt) && expiresAt > Date.now() && jobPositionState(job).remaining > 0;
+  });
+  const companiesByName = new Map();
+  currentJobs.forEach((job) => {
+    const name = String(job.company ?? "").trim();
+    if (!name) return;
+    const company = companiesByName.get(name);
+    if (company) {
+      company.opportunities += 1;
+    } else {
+      companiesByName.set(name, {
+        name,
+        opportunities: 1,
+        isDemo: job.isDemo === true,
+        initials: job.initials ?? "EC",
+        logo: job.logo ?? "sage",
+      });
+    }
+  });
+  const companies = [...companiesByName.values()]
+    .sort((first, second) => second.opportunities - first.opportunities || first.name.localeCompare(second.name, currentLanguage()));
+  const companyCount = document.querySelector("#recruiting-company-count");
+  companyCount.textContent = currentLanguage() === "en"
+    ? `${companies.length} ${companies.length === 1 ? "company" : "companies"}`
+    : `${companies.length} entreprise${companies.length === 1 ? "" : "s"}`;
+  container.innerHTML = companies.map((company) => {
+    const logo = ["sage", "lilac", "peach", "blue", "yellow", "pink", "teal", "slate", "green"].includes(company.logo) ? company.logo : "sage";
+    const opportunities = currentLanguage() === "en"
+      ? `${company.opportunities} ${company.opportunities === 1 ? "opportunity" : "opportunities"}`
+      : `${company.opportunities} opportunité${company.opportunities === 1 ? "" : "s"}`;
+    return `<button class="recruiting-company" type="button" data-company-search="${escapeHTML(company.name)}">
+      <span class="company-logo logo-${logo}" aria-hidden="true">${escapeHTML(company.initials)}</span>
+      <span class="recruiting-company-copy"><strong>${escapeHTML(company.name)}</strong><span>${opportunities}</span></span>
+      <span class="recruiting-badge">${text(company.isDemo ? "sampleCompany" : "unverifiedCompany")}</span>
+    </button>`;
+  }).join("");
+  container.hidden = companies.length === 0;
+  document.querySelector("#recruiting-note").hidden = companies.length === 0;
 }
 
 function setLocation(location) {
@@ -953,8 +1056,9 @@ function syncProfile() {
   document.querySelector("#rail-avatar").textContent = initial;
   document.querySelector("#rail-name").textContent = profile.name?.trim() || "Votre profil étudiant";
   document.querySelector("#rail-role").textContent = profile.role?.trim() || "Ajoutez votre spécialité";
-  const fields = [profile.name, profile.city, profile.role, profile.skills].filter((value) => value?.trim()).length;
-  const progress = 25 + fields * 18;
+  const fields = [profile.name, profile.city, profile.role, profile.school, profile.summary, profile.experience, profile.skills]
+    .filter((value) => typeof value === "string" && value.trim()).length;
+  const progress = 20 + Math.round(fields * 80 / 7);
   document.querySelector("#profile-progress-value").textContent = `${progress}%`;
   document.querySelector(".candidate-profile-progress .progress-track").setAttribute("aria-valuenow", String(progress));
   document.querySelector("#profile-progress-bar").style.width = `${progress}%`;
@@ -970,7 +1074,78 @@ function syncProfileForm() {
     const field = form.elements.namedItem(key);
     if (field && typeof value === "string") field.value = value;
   });
+  const metadata = state.studentAuthUser?.user_metadata ?? {};
+  if (!form.elements.email.value && state.studentAuthUser?.email) form.elements.email.value = state.studentAuthUser.email;
+  if (!form.elements.school.value && typeof metadata.school === "string") form.elements.school.value = metadata.school;
+  if (!form.elements.phone.value && typeof metadata.phone === "string") form.elements.phone.value = metadata.phone;
   form.elements.visibility.value = state.profile.visibility === "public" ? "public" : "private";
+}
+
+function openStudentCvPreview() {
+  const profileDialog = document.querySelector("#profile-dialog");
+  if (!profileDialog.open) syncProfileForm();
+  const form = document.querySelector("#profile-form");
+  const values = Object.fromEntries(new FormData(form).entries());
+  const metadata = state.studentAuthUser?.user_metadata ?? {};
+  const value = (key, fallback = "") => String(values[key] ?? "").trim() || fallback;
+  const cv = {
+    name: value("name", typeof metadata.full_name === "string" ? metadata.full_name : ""),
+    role: value("role"),
+    city: value("city"),
+    school: value("school", typeof metadata.school === "string" ? metadata.school : ""),
+    email: value("email", state.studentAuthUser?.email ?? ""),
+    phone: value("phone", typeof metadata.phone === "string" ? metadata.phone : ""),
+    summary: value("summary"),
+    experience: value("experience"),
+    skills: value("skills"),
+  };
+  if (!cv.name || !cv.role) {
+    showToast(text("cvMissingProfile"));
+    if (!profileDialog.open) openDialog("profile-dialog");
+    return;
+  }
+  const contactDetails = [cv.city, cv.email, cv.phone].filter(Boolean);
+  const sections = [
+    [text("cvAbout"), cv.summary],
+    [text("cvEducation"), cv.school],
+    [text("cvExperience"), cv.experience],
+    [text("skills"), cv.skills],
+  ].filter(([, content]) => content);
+  const cvMarkup = `
+    <article class="cv-document">
+      <header class="cv-document-header">
+        <h3>${escapeHTML(cv.name)}</h3>
+        <p class="cv-document-role">${escapeHTML(cv.role)}</p>
+        ${contactDetails.length ? `<div class="cv-document-contact">${contactDetails.map((detail) => `<span>${escapeHTML(detail)}</span>`).join("")}</div>` : ""}
+      </header>
+      ${sections.map(([heading, content]) => `<section class="cv-document-section"><h4>${escapeHTML(heading)}</h4><p>${escapeHTML(content)}</p></section>`).join("")}
+    </article>`;
+  document.querySelector("#cv-print-view").innerHTML = cvMarkup;
+  document.querySelector("#cv-print-page").innerHTML = cvMarkup;
+  if (profileDialog.open) profileDialog.close();
+  openDialog("cv-dialog");
+}
+
+function printStudentCv() {
+  const dialog = document.querySelector("#cv-dialog");
+  if (!dialog.open) return;
+  const previousTitle = document.title;
+  const finishPrinting = () => {
+    document.body.classList.remove("is-printing-cv");
+    document.title = previousTitle;
+    if (dialog.open) dialog.close();
+  };
+  document.title = `${text("studentCv")} - ${document.querySelector("#cv-print-view .cv-document-header h3").textContent}`;
+  document.body.classList.add("is-printing-cv");
+  window.addEventListener("afterprint", finishPrinting, { once: true });
+  try {
+    window.print();
+  } catch (error) {
+    window.removeEventListener("afterprint", finishPrinting);
+    finishPrinting();
+    console.error("Impossible de démarrer l'impression du CV.", error);
+    showToast(text("cvPrintError"));
+  }
 }
 
 function saveProfile(event) {
@@ -1407,6 +1582,16 @@ document.querySelector("#location-filter").addEventListener("change", (event) =>
   setLocation(event.currentTarget.value);
 });
 
+document.querySelector("#category-filter").addEventListener("change", (event) => {
+  state.category = event.currentTarget.value;
+  renderJobs();
+});
+
+document.querySelector("#sort-filter").addEventListener("change", (event) => {
+  state.sort = event.currentTarget.value === "closing" ? "closing" : "recent";
+  renderJobs();
+});
+
 document.querySelector("#top-search").addEventListener("submit", (event) => {
   event.preventDefault();
   setQuery(new FormData(event.currentTarget).get("query")?.toString() ?? "");
@@ -1466,6 +1651,17 @@ window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () 
 });
 
 document.addEventListener("click", (event) => {
+  const companyButton = event.target.closest("[data-company-search]");
+  if (companyButton) {
+    state.view = "all";
+    state.kind = "all";
+    state.category = "all";
+    state.sort = "recent";
+    setLocation("all");
+    setQuery(companyButton.dataset.companySearch);
+    setView("all");
+    return;
+  }
   const actionButton = event.target.closest("[data-action]");
   const action = actionButton?.dataset.action;
   if (action === "logout") {
@@ -1474,6 +1670,10 @@ document.addEventListener("click", (event) => {
     syncProfileForm();
     syncProfile();
     openDialog("profile-dialog");
+  } else if (action === "export-cv") {
+    openStudentCvPreview();
+  } else if (action === "print-cv") {
+    printStudentCv();
   } else if (action === "company-profile") {
     syncCompanyProfile();
     openDialog("company-verification-dialog");
@@ -1494,6 +1694,8 @@ document.addEventListener("click", (event) => {
   } else if (action === "reset-filters") {
     state.view = "all";
     state.kind = "all";
+    state.category = "all";
+    state.sort = "recent";
     setLocation("all");
     setQuery("");
     setView("all");
@@ -1508,6 +1710,11 @@ document.querySelectorAll(".app-dialog").forEach((dialog) => {
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) dialog.close();
   });
+});
+
+document.querySelector("#cv-dialog").addEventListener("close", () => {
+  document.querySelector("#cv-print-view").replaceChildren();
+  document.querySelector("#cv-print-page").replaceChildren();
 });
 
 window.addEventListener("popstate", () => {

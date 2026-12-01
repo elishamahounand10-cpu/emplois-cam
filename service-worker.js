@@ -1,10 +1,10 @@
-const CACHE_NAME = "emploi-cam-shell-v8";
+const CACHE_NAME = "emploi-cam-shell-v11";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./styles.css?v=7",
+  "./styles.css?v=10",
   "./supabase-config.js?v=1",
-  "./app.js?v=7",
+  "./app.js?v=10",
   "./manifest.webmanifest",
   "./entreprise.webmanifest",
   "./assets/icon.svg",
