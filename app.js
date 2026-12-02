@@ -9,9 +9,22 @@ const STORAGE_KEYS = {
   notifications: "emploi-cam.notifications.v1",
   settings: "emploi-cam.settings.v1",
   companyRequests: "emploi-cam.company-requests.v1",
-  demoAccounts: "emploi-cam.demo-accounts.v1",
-  demoSession: "emploi-cam.demo-session.v1",
 };
+
+const ACCOUNT_STATE_KEYS = [
+  STORAGE_KEYS.saved,
+  STORAGE_KEYS.applied,
+  STORAGE_KEYS.profile,
+  STORAGE_KEYS.studentVerification,
+  STORAGE_KEYS.companyProfile,
+  STORAGE_KEYS.companyJobs,
+  STORAGE_KEYS.positions,
+  STORAGE_KEYS.notifications,
+  STORAGE_KEYS.companyRequests,
+];
+
+let appState = null;
+let remoteSyncTimer = 0;
 
 const now = Date.now();
 const day = 24 * 60 * 60 * 1000;
@@ -172,7 +185,10 @@ function readStorage(key, fallback) {
 
 function writeStorage(key, value) {
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    const accountScoped = appState?.authUser && ACCOUNT_STATE_KEYS.includes(key);
+    const storageKey = accountScoped ? `${key}.${appState.authUser.id}` : key;
+    localStorage.setItem(storageKey, JSON.stringify(value));
+    if (accountScoped && appState.remoteDataReady) scheduleAccountStateSync(key, value);
     return true;
   } catch (error) {
     console.error(`Impossible d'enregistrer la donnée locale "${key}".`, error);
@@ -181,28 +197,11 @@ function writeStorage(key, value) {
   }
 }
 
-function readDemoAccounts() {
-  const accounts = readStorage(STORAGE_KEYS.demoAccounts, {});
-  return {
-    candidate: accounts?.candidate === true,
-    employer: accounts?.employer === true,
-  };
-}
-
-function readDemoSession(accounts) {
-  const role = readStorage(STORAGE_KEYS.demoSession, null);
-  return (role === "candidate" || role === "employer") && accounts[role] ? role : null;
-}
-
-const demoAccounts = readDemoAccounts();
-const demoSessionRole = readDemoSession(demoAccounts);
-const activeDemoSessionRole = demoSessionRole === "employer" ? "employer" : null;
-
-if (demoSessionRole === "candidate") writeStorage(STORAGE_KEYS.demoSession, null);
+localStorage.removeItem("emploi-cam.demo-session.v1");
 
 const state = {
-  mode: activeDemoSessionRole ?? (new URLSearchParams(location.search).get("espace") === "entreprise" ? "employer" : "candidate"),
-  authPage: !activeDemoSessionRole && new URLSearchParams(location.search).get("vue") === "connexion",
+  mode: new URLSearchParams(location.search).get("espace") === "entreprise" ? "employer" : "candidate",
+  authPage: new URLSearchParams(location.search).get("vue") === "connexion",
   view: "all",
   employerView: "dashboard",
   kind: "all",
@@ -220,14 +219,23 @@ const state = {
   notifications: readStorage(STORAGE_KEYS.notifications, { candidate: [], employer: [] }),
   settings: readStorage(STORAGE_KEYS.settings, { language: "fr", theme: "system" }),
   companyRequests: readStorage(STORAGE_KEYS.companyRequests, []),
-  demoAccounts,
-  sessionRole: activeDemoSessionRole,
+  sessionRole: null,
   studentAuthUser: null,
+  authUser: null,
+  remoteDataReady: false,
+  remoteSyncPending: false,
+  remoteSyncPromise: Promise.resolve(),
+  accountData: {},
+  expectedAuthRole: null,
+  publicStudentProfiles: [],
+  publicCompanyJobs: [],
+  authLoadPromise: null,
   supabaseClient: null,
   supabaseClientPromise: null,
   activeJobId: null,
   hireJobId: null,
 };
+appState = state;
 
 const jobList = document.querySelector("#job-listings");
 const emptyState = document.querySelector("#empty-state");
@@ -267,6 +275,21 @@ function localizedViewTitle(view) {
   return viewTitles[view]?.[0] ?? viewTitles.all[0];
 }
 
+function applicationPageTitle() {
+  if (state.authPage) {
+    return state.mode === "employer" ? "Se connecter — Emploi Cam Entreprise" : "Se connecter — Emploi Cam Étudiant";
+  }
+  if (state.mode === "employer") {
+    return currentLanguage() === "en"
+      ? "Emploi Cam Employer — Recruiter workspace"
+      : "Emploi Cam Entreprise — Espace recruteur";
+  }
+  if (state.view !== "all") return `${localizedViewTitle(state.view)} — Emploi Cam`;
+  return currentLanguage() === "en"
+    ? "Emploi Cam Student — Opportunities in Cameroon"
+    : "Emploi Cam Étudiant — Opportunités au Cameroun";
+}
+
 function applySettings() {
   const language = currentLanguage();
   document.documentElement.lang = language;
@@ -290,9 +313,7 @@ function applySettings() {
   });
   document.querySelector('nav.employer-mobile-nav').setAttribute("aria-label", text("employerNav"));
   document.querySelector(".settings-trigger").setAttribute("aria-label", text("settings"));
-  document.title = currentLanguage() === "en"
-    ? (state.mode === "employer" ? "Emploi Cam Employer — Recruiter workspace" : "Emploi Cam Student — Opportunities in Cameroon")
-    : (state.mode === "employer" ? "Emploi Cam Entreprise — Espace recruteur" : "Emploi Cam Étudiant — Opportunités au Cameroun");
+  document.title = applicationPageTitle();
   renderJobs();
   document.querySelector("#section-title [data-i18n='jobsForYou']").textContent = localizedViewTitle(state.view);
   document.querySelector("#employer-offers-title").textContent = state.employerView === "offers" ? text("allOffers") : text("myOffers");
@@ -313,6 +334,7 @@ function publicStudents() {
     : [];
   return [
     ...demoStudents.map((student) => ({ ...student, isDemo: true })),
+    ...state.publicStudentProfiles,
     ...ownProfile,
   ];
 }
@@ -385,7 +407,7 @@ function updateSettings(key, value) {
 }
 
 function allCandidateJobs() {
-  return [...demoJobs, ...state.companyJobs.filter((job) => job.status === "approved")];
+  return [...demoJobs, ...state.publicCompanyJobs];
 }
 
 function companyJobs() {
@@ -486,10 +508,25 @@ function visibleJobs() {
   if (state.kind !== "all") jobs = jobs.filter((job) => job.kind === state.kind);
   if (state.category !== "all") jobs = jobs.filter((job) => job.category === state.category);
   if (state.location !== "all") jobs = jobs.filter((job) => job.city === state.location);
-  const query = state.query.trim().toLocaleLowerCase("fr");
+  const normalizeSearchText = (value) => String(value ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase("fr");
+  const query = normalizeSearchText(state.query.trim());
   if (query) {
-    jobs = jobs.filter((job) => [job.title, job.company, job.city, job.category, ...(job.tags ?? [])]
-      .join(" ").toLocaleLowerCase("fr").includes(query));
+    jobs = jobs.filter((job) => normalizeSearchText([
+      job.title,
+      job.company,
+      job.city,
+      job.category,
+      job.duration,
+      job.salary,
+      job.companyDescription,
+      job.description,
+      job.requirements,
+      ...(job.responsibilities ?? []),
+      ...(job.tags ?? []),
+    ].join(" ")).includes(query));
   }
   jobs.sort((first, second) => {
     const firstExpiry = new Date(first.expiresAt).getTime();
@@ -538,6 +575,7 @@ function renderJobs() {
     : (currentLanguage() === "en" ? `${jobs.length} opportunit${jobs.length === 1 ? "y" : "ies"} found.` : `${jobs.length} opportunité${jobs.length > 1 ? "s" : ""} trouvée${jobs.length > 1 ? "s" : ""}.`);
   document.querySelector("#saved-count").textContent = String(state.saved.length);
   document.querySelector('[data-kind="all"] .filter-count').textContent = String(allCandidateJobs().length);
+  document.querySelector("#all-jobs-count").textContent = String(allCandidateJobs().length);
   updateCountdowns();
 }
 
@@ -610,6 +648,11 @@ function updateCountdowns() {
 function setView(view) {
   state.view = viewTitles[view] ? view : "all";
   state.kind = "all";
+  const isHomeView = state.view === "all";
+  document.querySelector(".app-body").classList.toggle("is-listing-page", !isHomeView);
+  document.querySelector(".welcome-banner").hidden = !isHomeView;
+  document.querySelector(".recruiting-section").hidden = !isHomeView;
+  document.querySelector(".right-rail").hidden = !isHomeView;
   document.querySelectorAll("[data-view]").forEach((button) => {
     const active = button.dataset.view === state.view;
     button.classList.toggle("is-active", active);
@@ -617,6 +660,7 @@ function setView(view) {
     else button.removeAttribute("aria-current");
   });
   document.querySelector("#section-title [data-i18n='jobsForYou']").textContent = localizedViewTitle(state.view);
+  document.title = applicationPageTitle();
   document.querySelectorAll("[data-kind]").forEach((button) => {
     const active = button.dataset.kind === state.kind;
     button.classList.toggle("is-selected", active);
@@ -674,7 +718,12 @@ function renderNotifications() {
 }
 
 function setMode(mode, { updateUrl = true } = {}) {
-  state.mode = mode === "employer" ? "employer" : "candidate";
+  const requestedMode = mode === "employer" ? "employer" : "candidate";
+  if (state.authUser && state.sessionRole !== requestedMode) {
+    showToast("Déconnectez-vous avant de changer d’espace.");
+    return;
+  }
+  state.mode = requestedMode;
   document.body.dataset.mode = state.mode;
   document.querySelectorAll("[data-mode]").forEach((button) => {
     const active = button.dataset.mode === state.mode;
@@ -685,9 +734,7 @@ function setMode(mode, { updateUrl = true } = {}) {
     const visible = section.dataset.space === state.mode;
     section.hidden = !visible;
   });
-  document.title = state.mode === "candidate"
-    ? "Emploi Cam Étudiant — Opportunités au Cameroun"
-    : "Emploi Cam Entreprise — Espace recruteur";
+  document.title = applicationPageTitle();
   const manifest = document.querySelector('link[rel="manifest"]');
   manifest.href = state.mode === "candidate" ? "./manifest.webmanifest" : "./entreprise.webmanifest";
   syncPortal({ updateUrl });
@@ -734,9 +781,7 @@ function syncPortal({ updateUrl = false } = {}) {
   document.querySelectorAll(".portal-extra-links").forEach((section) => {
     section.hidden = state.mode !== "employer";
   });
-  document.title = state.authPage
-    ? state.mode === "candidate" ? "Se connecter — Emploi Cam Étudiant" : "Se connecter — Emploi Cam Entreprise"
-    : state.mode === "candidate" ? "Emploi Cam Étudiant — Opportunités au Cameroun" : "Emploi Cam Entreprise — Espace recruteur";
+  document.title = applicationPageTitle();
   if (updateUrl) {
     const url = new URL(location.href);
     if (state.mode === "employer") url.searchParams.set("espace", "entreprise");
@@ -780,7 +825,7 @@ function supabaseConfigured() {
 async function getSupabaseClient() {
   const config = window.EMPLOI_CAM_SUPABASE;
   if (!config?.url?.trim() || !config?.publishableKey?.trim()) {
-    throw new Error("Les comptes étudiants ne sont pas encore configurés. L'administrateur doit relier le site à Supabase.");
+    throw new Error("Les comptes ne sont pas encore configurés. L’administrateur doit relier le site à Supabase.");
   }
   if (!state.supabaseClientPromise) {
     state.supabaseClientPromise = import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm")
@@ -803,28 +848,364 @@ async function getSupabaseClient() {
   return state.supabaseClientPromise;
 }
 
-function studentRedirectUrl() {
+function roleRedirectUrl(role) {
   const url = new URL(location.href);
-  url.searchParams.set("espace", "etudiant");
+  url.searchParams.set("espace", role === "employer" ? "entreprise" : "etudiant");
   url.searchParams.delete("vue");
   return url.toString();
 }
 
-function setStudentAuthUser(user) {
-  state.studentAuthUser = user ?? null;
-  if (user) {
-    state.sessionRole = "candidate";
-    writeStorage(STORAGE_KEYS.demoSession, null);
-    const fullName = user.user_metadata?.full_name;
-    if (!state.profile.name?.trim() && typeof fullName === "string") {
-      state.profile = { ...state.profile, name: fullName };
-      syncProfile();
-    }
-    if (state.mode !== "candidate") setMode("candidate", { updateUrl: false });
-    if (state.authPage) showApplication();
-  } else if (state.sessionRole === "candidate") {
-    state.sessionRole = null;
+function accountStateForRole(role) {
+  if (role === "employer") {
+    const companyProfile = state.companyProfile ?? {};
+    return {
+      companyProfile: {
+        ...companyProfile,
+        status: companyProfile.status === "pending_review" ? "pending_review" : "unverified",
+      },
+      companyJobs: state.companyJobs.map((job) => ({
+        ...job,
+        status: job.status === "pending_company_verification" ? "pending_company_verification" : "pending_review",
+        verified: false,
+      })),
+      positions: state.positions,
+      companyRequests: state.companyRequests,
+      notifications: state.notifications.employer ?? [],
+    };
   }
+  return {
+    saved: state.saved,
+    applied: state.applied,
+    profile: state.profile,
+    studentVerification: {
+      ...state.studentVerification,
+      status: state.studentVerification.status === "pending_review" ? "pending_review" : "unverified",
+    },
+    notifications: state.notifications.candidate ?? [],
+  };
+}
+
+function collectLegacyAccountData(role) {
+  const notifications = readStorage(STORAGE_KEYS.notifications, { candidate: [], employer: [] });
+  if (role === "employer") {
+    return {
+      companyProfile: readStorage(STORAGE_KEYS.companyProfile, { status: "unverified" }),
+      companyJobs: readStorage(STORAGE_KEYS.companyJobs, []),
+      positions: readStorage(STORAGE_KEYS.positions, {}),
+      companyRequests: readStorage(STORAGE_KEYS.companyRequests, []),
+      notifications: notifications.employer ?? [],
+    };
+  }
+  return {
+    saved: readStorage(STORAGE_KEYS.saved, []),
+    applied: readStorage(STORAGE_KEYS.applied, []),
+    profile: readStorage(STORAGE_KEYS.profile, {}),
+    studentVerification: readStorage(STORAGE_KEYS.studentVerification, { status: "unverified" }),
+    notifications: notifications.candidate ?? [],
+  };
+}
+
+function hasLegacyAccountData(role, data) {
+  if (role === "employer") {
+    const profileData = Object.entries(data.companyProfile ?? {})
+      .some(([key, value]) => key !== "status" && typeof value === "string" && value.trim());
+    return profileData
+      || (data.companyJobs?.length ?? 0) > 0
+      || (data.companyRequests?.length ?? 0) > 0
+      || (data.notifications?.length ?? 0) > 0;
+  }
+  const profileData = Object.values(data.profile ?? {})
+    .some((value) => typeof value === "string" && value.trim());
+  return profileData
+    || (data.saved?.length ?? 0) > 0
+    || (data.applied?.length ?? 0) > 0
+    || data.studentVerification?.status === "pending_review"
+    || (data.notifications?.length ?? 0) > 0;
+}
+
+function applyAccountData(role, data) {
+  state.accountData = data ?? {};
+  if (role === "employer") {
+    state.saved = [];
+    state.applied = [];
+    state.profile = {};
+    state.studentVerification = { status: "unverified" };
+    const companyProfile = data?.companyProfile ?? {};
+    state.companyProfile = {
+      ...companyProfile,
+      status: companyProfile.status === "pending_review" ? "pending_review" : "unverified",
+    };
+    state.companyJobs = Array.isArray(data?.companyJobs) ? data.companyJobs.map((job) => ({
+      ...job,
+      status: job.status === "pending_company_verification" ? "pending_company_verification" : "pending_review",
+      verified: false,
+    })) : [];
+    state.positions = data?.positions ?? {};
+    state.companyRequests = Array.isArray(data?.companyRequests) ? data.companyRequests : [];
+    state.notifications = { ...state.notifications, employer: Array.isArray(data?.notifications) ? data.notifications : [] };
+  } else {
+    state.companyProfile = { status: "unverified" };
+    state.companyJobs = [];
+    state.positions = {};
+    state.companyRequests = [];
+    state.saved = Array.isArray(data?.saved) ? data.saved : [];
+    state.applied = Array.isArray(data?.applied) ? data.applied : [];
+    state.profile = data?.profile ?? {};
+    const verification = data?.studentVerification ?? {};
+    state.studentVerification = {
+      ...verification,
+      status: verification.status === "pending_review" ? "pending_review" : "unverified",
+    };
+    state.notifications = { ...state.notifications, candidate: Array.isArray(data?.notifications) ? data.notifications : [] };
+  }
+}
+
+function resetAccountData(role) {
+  applyAccountData(role, role === "employer"
+    ? {
+      companyProfile: { status: "unverified" },
+      companyJobs: [],
+      positions: {},
+      companyRequests: [],
+      notifications: [],
+    }
+    : {
+      saved: [],
+      applied: [],
+      profile: {},
+      studentVerification: { status: "unverified" },
+      notifications: [],
+    });
+}
+
+async function syncPublicStudentProfile(client, userId, profile) {
+  if (profile?.visibility === "public" && profile.name?.trim() && profile.role?.trim()) {
+    const { error } = await client.from("student_public_profiles").upsert({
+      user_id: userId,
+      name: profile.name.trim(),
+      city: profile.city?.trim() ?? "",
+      specialty: profile.role.trim(),
+      skills: profile.skills?.trim() ?? "",
+      updated_at: new Date().toISOString(),
+    }, { onConflict: "user_id" });
+    if (error) throw error;
+    return;
+  }
+  const { error } = await client.from("student_public_profiles").delete().eq("user_id", userId);
+  if (error) throw error;
+}
+
+async function syncCompanyJobProjection(client, userId, jobs) {
+  const rows = (Array.isArray(jobs) ? jobs : [])
+    .filter((job) => job?.id && job.status !== "approved")
+    .map((job) => {
+      const status = job.status === "pending_company_verification"
+        ? "pending_company_verification"
+        : "pending_review";
+      const data = { ...job, status, verified: false, isDemo: false };
+      return {
+        id: String(job.id),
+        owner_id: userId,
+        expires_at: job.expiresAt,
+        status,
+        data,
+        updated_at: new Date().toISOString(),
+      };
+    });
+  if (!rows.length) return;
+  const { error } = await client.from("company_jobs").upsert(rows, { onConflict: "id" });
+  if (error) throw error;
+}
+
+async function persistAccountState({ allowBeforeReady = false, notifySuccess = false } = {}) {
+  if (!state.authUser || !state.sessionRole || (!allowBeforeReady && !state.remoteDataReady)) return;
+  const client = await getSupabaseClient();
+  const payload = {
+    user_id: state.authUser.id,
+    role: state.sessionRole,
+    data: accountStateForRole(state.sessionRole),
+    updated_at: new Date().toISOString(),
+  };
+  const { error } = await client.from("account_state").upsert(payload, { onConflict: "user_id" });
+  if (error) throw error;
+  state.accountData = payload.data;
+
+  if (state.sessionRole === "candidate") {
+    await syncPublicStudentProfile(client, state.authUser.id, state.profile);
+  } else {
+    await syncCompanyJobProjection(client, state.authUser.id, state.companyJobs);
+  }
+  state.remoteSyncPending = false;
+  if (notifySuccess) showToast("Données synchronisées avec Supabase.");
+}
+
+function scheduleAccountStateSync(key, value) {
+  const fieldByStorageKey = {
+    [STORAGE_KEYS.saved]: "saved",
+    [STORAGE_KEYS.applied]: "applied",
+    [STORAGE_KEYS.profile]: "profile",
+    [STORAGE_KEYS.studentVerification]: "studentVerification",
+    [STORAGE_KEYS.companyProfile]: "companyProfile",
+    [STORAGE_KEYS.companyJobs]: "companyJobs",
+    [STORAGE_KEYS.positions]: "positions",
+    [STORAGE_KEYS.companyRequests]: "companyRequests",
+  };
+  if (key === STORAGE_KEYS.notifications) {
+    state.accountData.notifications = value?.[state.sessionRole] ?? [];
+  } else if (fieldByStorageKey[key]) {
+    state.accountData[fieldByStorageKey[key]] = value;
+  } else {
+    return;
+  }
+  state.remoteSyncPending = true;
+  window.clearTimeout(remoteSyncTimer);
+  remoteSyncTimer = window.setTimeout(() => {
+    state.remoteSyncPromise = state.remoteSyncPromise
+      .then(() => persistAccountState({ notifySuccess: true }))
+      .catch((error) => {
+        state.remoteSyncPending = false;
+        console.error("Impossible de synchroniser les données avec Supabase.", error);
+        showToast("La synchronisation Supabase a échoué. Les données restent sur cet appareil.");
+      });
+  }, 400);
+}
+
+async function loadPublicCompanyJobs() {
+  if (!supabaseConfigured()) return;
+  try {
+    const client = await getSupabaseClient();
+    const { data, error } = await client.from("company_jobs")
+      .select("data")
+      .eq("status", "approved")
+      .gt("expires_at", new Date().toISOString());
+    if (error) throw error;
+    state.publicCompanyJobs = (data ?? []).map((row) => ({ ...row.data, isDemo: false, status: "approved" }));
+    renderJobs();
+  } catch (error) {
+    console.error("Impossible de charger les offres publiques depuis Supabase.", error);
+    showToast("Les offres enregistrées en base n’ont pas pu être chargées.");
+  }
+}
+
+async function loadPublicStudentProfiles() {
+  const client = await getSupabaseClient();
+  const { data, error } = await client.from("student_public_profiles")
+    .select("user_id,name,city,specialty,skills");
+  if (error) throw error;
+  state.publicStudentProfiles = (data ?? []).map((profile) => ({
+    id: profile.user_id,
+    name: profile.name,
+    city: profile.city,
+    role: profile.specialty,
+    skills: profile.skills,
+    isDemo: false,
+  }));
+}
+
+async function activateAuthenticatedUser(user, expectedRole = state.expectedAuthRole ?? null) {
+  if (!user) return;
+  if (state.authUser?.id === user.id && state.remoteDataReady) return;
+  if (state.authLoadPromise) return state.authLoadPromise;
+  state.authLoadPromise = (async () => {
+    const client = await getSupabaseClient();
+    const { data: roleRow, error: roleError } = await client.from("user_roles")
+      .select("role")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    if (roleError) throw roleError;
+    if (!roleRow?.role) throw new Error("Le schéma de base de données n’est pas encore installé dans Supabase.");
+    if (expectedRole && roleRow.role !== expectedRole) {
+      await client.auth.signOut();
+      throw new Error(`Ce compte est configuré pour l’espace ${roleRow.role === "employer" ? "entreprise" : "étudiant"}.`);
+    }
+
+    state.authUser = user;
+    state.studentAuthUser = roleRow.role === "candidate" ? user : null;
+    state.sessionRole = roleRow.role;
+    state.remoteDataReady = false;
+    const { data: accountRow, error: accountError } = await client.from("account_state")
+      .select("role,data")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    if (accountError) throw accountError;
+    if (accountRow && accountRow.role !== roleRow.role) {
+      throw new Error("Le rôle du compte ne correspond pas aux données enregistrées.");
+    }
+
+    if (accountRow) {
+      applyAccountData(roleRow.role, accountRow.data);
+    } else {
+      const legacyData = collectLegacyAccountData(roleRow.role);
+      const migrationKey = `emploi-cam.migrated.v1.${roleRow.role}.${user.id}`;
+      if (!localStorage.getItem(migrationKey) && hasLegacyAccountData(roleRow.role, legacyData)) {
+        const roleLabel = roleRow.role === "employer" ? "entreprise" : "étudiant";
+        const shouldMigrate = window.confirm(
+          `Des données ${roleLabel} sont déjà enregistrées sur ce navigateur. Les copier dans votre compte Supabase les enverra dans le cloud. Les pièces sélectionnées ne seront jamais téléversées. Continuer ?`,
+        );
+        if (shouldMigrate) {
+          state.accountData = legacyData;
+          await persistAccountState({ allowBeforeReady: true });
+          localStorage.setItem(migrationKey, "done");
+          applyAccountData(roleRow.role, legacyData);
+        } else {
+          localStorage.setItem(migrationKey, "skipped");
+          resetAccountData(roleRow.role);
+        }
+      } else {
+        resetAccountData(roleRow.role);
+      }
+    }
+
+    const metadata = user.user_metadata ?? {};
+    if (roleRow.role === "candidate" && !state.profile.name?.trim()) {
+      state.profile = {
+        ...state.profile,
+        name: typeof metadata.full_name === "string" ? metadata.full_name : "",
+        email: user.email ?? "",
+        school: typeof metadata.school === "string" ? metadata.school : "",
+        phone: typeof metadata.phone === "string" ? metadata.phone : "",
+      };
+    } else if (roleRow.role === "employer" && !state.companyProfile.name?.trim()) {
+      state.companyProfile = {
+        ...state.companyProfile,
+        name: typeof metadata.full_name === "string" ? metadata.full_name : "",
+        email: user.email ?? "",
+        website: typeof metadata.website === "string" ? metadata.website : "",
+      };
+    }
+
+    state.remoteDataReady = true;
+    state.expectedAuthRole = null;
+    await persistAccountState();
+    if (roleRow.role === "employer") await loadPublicStudentProfiles();
+    setMode(roleRow.role, { updateUrl: false });
+    if (state.authPage) showApplication();
+    syncProfile();
+    syncCompanyProfile();
+    renderJobs();
+    renderCompanyDashboard();
+    renderStudentProfiles();
+    syncLogoutButtons();
+  })();
+  try {
+    await state.authLoadPromise;
+  } finally {
+    state.authLoadPromise = null;
+  }
+}
+
+function clearAuthenticatedUser() {
+  const previousRole = state.sessionRole;
+  state.authUser = null;
+  state.studentAuthUser = null;
+  state.sessionRole = null;
+  state.remoteDataReady = false;
+  state.accountData = {};
+  if (previousRole) resetAccountData(previousRole);
+  syncProfile();
+  syncCompanyProfile();
+  renderJobs();
+  renderCompanyDashboard();
   syncLogoutButtons();
 }
 
@@ -834,51 +1215,37 @@ async function initializeStudentAuth() {
     const client = await getSupabaseClient();
     const { data, error } = await client.auth.getSession();
     if (error) throw error;
-    if (data.session?.user) setStudentAuthUser(data.session.user);
+    if (data.session?.user) await activateAuthenticatedUser(data.session.user);
     client.auth.onAuthStateChange((event, session) => {
-      if (session?.user) {
-        setStudentAuthUser(session.user);
-      } else if (event === "SIGNED_OUT" && state.sessionRole === "candidate") {
-        setStudentAuthUser(null);
+      if (session?.user && event !== "TOKEN_REFRESHED") {
+        window.setTimeout(() => {
+          activateAuthenticatedUser(session.user).catch((error) => {
+            console.error("Impossible de charger le compte Supabase.", error);
+            showToast(error.message || "Impossible de charger les données du compte.");
+          });
+        }, 0);
+      } else if (event === "SIGNED_OUT") {
+        clearAuthenticatedUser();
         if (!state.authPage) showPortal();
       }
     });
   } catch (error) {
-    console.error("Impossible de restaurer la session étudiant Supabase.", error);
-    const feedback = document.querySelector("#student-login-feedback");
-    setPortalFeedback(feedback, "Impossible de vérifier la session étudiant. Réessayez lorsque votre connexion sera rétablie.");
+    console.error("Impossible de restaurer la session Supabase.", error);
+    const feedback = document.querySelector(state.mode === "employer" ? "#employer-login-feedback" : "#student-login-feedback");
+    setPortalFeedback(feedback, error.message || "Impossible de vérifier la session. Réessayez lorsque votre connexion sera rétablie.");
   }
-}
-
-function startDemoSession(role) {
-  if (role !== "employer") return false;
-  const demoAccounts = { ...state.demoAccounts, [role]: true };
-  if (!writeStorage(STORAGE_KEYS.demoAccounts, demoAccounts)) return false;
-  if (!writeStorage(STORAGE_KEYS.demoSession, role)) return false;
-  state.demoAccounts = demoAccounts;
-  state.sessionRole = role;
-  document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
-  setMode(role, { updateUrl: false });
-  showApplication();
-  return true;
 }
 
 async function logout(role) {
   if (state.sessionRole !== role) return;
-  if (role === "candidate") {
-    try {
-      const client = await getSupabaseClient();
-      const { error } = await client.auth.signOut();
-      if (error) throw error;
-    } catch (error) {
-      console.error("Impossible de fermer la session étudiant.", error);
-      showToast(`Déconnexion impossible : ${error.message}`);
-      return;
-    }
-    setStudentAuthUser(null);
-  } else {
-    writeStorage(STORAGE_KEYS.demoSession, null);
-    state.sessionRole = null;
+  try {
+    const client = await getSupabaseClient();
+    const { error } = await client.auth.signOut();
+    if (error) throw error;
+  } catch (error) {
+    console.error("Impossible de fermer la session Supabase.", error);
+    showToast(`Déconnexion impossible : ${error.message}`);
+    return;
   }
   syncLogoutButtons();
   document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
@@ -901,54 +1268,63 @@ function setPortalFeedback(element, message) {
   element.hidden = false;
 }
 
-async function handleCandidateLogin(event) {
+async function handleLogin(event) {
   event.preventDefault();
   const form = event.currentTarget;
   if (!form.reportValidity()) return;
-  const feedback = document.querySelector("#student-login-feedback");
-  const submitButton = document.querySelector("#student-login-submit");
+  const role = form.id === "employer-login-form" ? "employer" : "candidate";
+  const feedback = document.querySelector(role === "employer" ? "#employer-login-feedback" : "#student-login-feedback");
+  const submitButton = form.querySelector('button[type="submit"]');
   submitButton.disabled = true;
   submitButton.textContent = "Connexion…";
   feedback.hidden = true;
   try {
     const client = await getSupabaseClient();
+    state.expectedAuthRole = role;
     const { data, error } = await client.auth.signInWithPassword({
       email: form.elements.email.value.trim(),
       password: form.elements.password.value,
     });
     if (error) throw error;
-    if (!data.session || !data.user) throw new Error("Aucune session étudiant n'a été ouverte.");
-    setStudentAuthUser(data.user);
+    if (!data.session || !data.user) throw new Error("Aucune session n’a été ouverte.");
+    await activateAuthenticatedUser(data.user, role);
     resetPortalForms();
-    showToast("Connexion étudiant réussie.");
+    showToast(role === "employer" ? "Connexion entreprise réussie." : "Connexion étudiant réussie.");
   } catch (error) {
-    console.error("Échec de la connexion étudiant.", error);
+    state.expectedAuthRole = null;
+    console.error("Échec de la connexion Supabase.", error);
     setPortalFeedback(feedback, error.message || "Connexion impossible. Vérifiez vos identifiants et réessayez.");
   } finally {
     submitButton.disabled = false;
-    submitButton.innerHTML = 'Se connecter <span aria-hidden="true">→</span>';
+    submitButton.innerHTML = role === "employer"
+      ? '<span aria-hidden="true">↪</span> Ouvrir une session'
+      : 'Se connecter <span aria-hidden="true">→</span>';
   }
 }
 
-function handleEmployerLogin(event) {
-  event.preventDefault();
-  const form = event.currentTarget;
-  if (!form.reportValidity()) return;
-  if (!state.demoAccounts.employer) {
-    setPortalFeedback(
-      document.querySelector("#employer-login-feedback"),
-      "Aucun compte entreprise de démonstration n'existe dans ce navigateur. Créez d'abord un compte de démonstration.",
-    );
-    form.elements.password.value = "";
+async function handlePasswordReset() {
+  const role = state.mode;
+  const form = document.querySelector(role === "employer" ? "#employer-login-form" : "#candidate-login-form");
+  const feedback = document.querySelector(role === "employer" ? "#employer-login-feedback" : "#student-login-feedback");
+  const email = form.elements.email.value.trim();
+  if (!email) {
+    form.elements.email.setCustomValidity("Saisissez votre adresse e-mail pour recevoir un lien de réinitialisation.");
+    form.elements.email.reportValidity();
+    form.elements.email.setCustomValidity("");
     return;
   }
-  if (startDemoSession("employer")) {
-    resetPortalForms();
-    showToast("Session de démonstration entreprise ouverte. Aucun mot de passe n'a été vérifié ou enregistré.");
+  try {
+    const client = await getSupabaseClient();
+    const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: roleRedirectUrl(role) });
+    if (error) throw error;
+    setPortalFeedback(feedback, "Si cette adresse correspond à un compte, un lien de réinitialisation sera envoyé. Vérifiez aussi les indésirables.");
+  } catch (error) {
+    console.error("Échec de la demande de réinitialisation Supabase.", error);
+    setPortalFeedback(feedback, error.message || "Impossible de demander la réinitialisation pour le moment.");
   }
 }
 
-async function registerStudent(form) {
+async function registerAccount(form, role) {
   const password = form.elements.password;
   const passwordConfirmation = form.elements.passwordConfirmation;
   passwordConfirmation.setCustomValidity(password.value === passwordConfirmation.value
@@ -964,17 +1340,21 @@ async function registerStudent(form) {
   feedback.hidden = true;
   try {
     const client = await getSupabaseClient();
+    const fullName = role === "employer"
+      ? String(formData.get("company")).trim()
+      : String(formData.get("name")).trim();
     const { data, error } = await client.auth.signUp({
       email: String(formData.get("email")).trim(),
       password: String(formData.get("password")),
       options: {
         data: {
-          full_name: String(formData.get("name")).trim(),
-          school: String(formData.get("school")).trim(),
-          phone: String(formData.get("phone")).trim(),
-          role: "candidate",
+          full_name: fullName,
+          school: role === "candidate" ? String(formData.get("school")).trim() : "",
+          phone: role === "candidate" ? String(formData.get("phone")).trim() : "",
+          website: role === "employer" ? String(formData.get("website")).trim() : "",
+          role,
         },
-        emailRedirectTo: studentRedirectUrl(),
+        emailRedirectTo: roleRedirectUrl(role),
       },
     });
     if (error) throw error;
@@ -982,20 +1362,24 @@ async function registerStudent(form) {
     password.value = "";
     passwordConfirmation.value = "";
     if (data.session && data.user) {
-      setStudentAuthUser(data.user);
+      state.expectedAuthRole = role;
+      await activateAuthenticatedUser(data.user, role);
       form.reset();
       form.closest("dialog").close();
       resetPortalForms();
-      showToast("Compte étudiant créé et session ouverte.");
+      showToast(role === "employer" ? "Compte entreprise créé et session ouverte." : "Compte étudiant créé et session ouverte.");
     } else {
-      setPortalFeedback(feedback, "Compte créé. Ouvrez le lien de confirmation envoyé par e-mail, puis revenez vous connecter.");
+      setPortalFeedback(feedback, "Compte créé. Confirmez l’adresse e-mail depuis le message reçu, puis revenez vous connecter.");
     }
   } catch (error) {
-    console.error("Échec de la création du compte étudiant.", error);
+    state.expectedAuthRole = null;
+    console.error("Échec de la création du compte Supabase.", error);
     setPortalFeedback(feedback, error.message || "Impossible de créer le compte. Vérifiez les informations et réessayez.");
   } finally {
     submitButton.disabled = false;
-    submitButton.innerHTML = 'Créer mon compte <span aria-hidden="true">→</span>';
+    submitButton.innerHTML = role === "employer"
+      ? 'Créer mon compte entreprise <span aria-hidden="true">→</span>'
+      : 'Créer mon compte <span aria-hidden="true">→</span>';
   }
 }
 
@@ -1003,15 +1387,8 @@ function handleRegistration(event) {
   event.preventDefault();
   const form = event.currentTarget;
   if (!form.reportValidity()) return;
-  if (form.id === "register-candidate-form") {
-    registerStudent(form);
-    return;
-  }
-  const role = "employer";
-  if (!startDemoSession(role)) return;
-  form.reset();
-  resetPortalForms();
-  showToast("Compte de démonstration créé dans ce navigateur. Aucun renseignement personnel n'a été sauvegardé.");
+  const role = form.id === "register-employer-form" ? "employer" : "candidate";
+  registerAccount(form, role);
 }
 
 function openRegistration(role) {
@@ -1541,8 +1918,8 @@ document.querySelector("[data-portal-home]").addEventListener("click", (event) =
   event.preventDefault();
   showApplication();
 });
-document.querySelector("#candidate-login-form").addEventListener("submit", handleCandidateLogin);
-document.querySelector("#employer-login-form").addEventListener("submit", handleEmployerLogin);
+document.querySelector("#candidate-login-form").addEventListener("submit", handleLogin);
+document.querySelector("#employer-login-form").addEventListener("submit", handleLogin);
 document.querySelector("#register-candidate-form").addEventListener("submit", handleRegistration);
 document.querySelector("#register-employer-form").addEventListener("submit", handleRegistration);
 document.querySelectorAll("[data-action='register-candidate']").forEach((button) => {
@@ -1551,9 +1928,7 @@ document.querySelectorAll("[data-action='register-candidate']").forEach((button)
 document.querySelectorAll("[data-action='register-employer']").forEach((button) => {
   button.addEventListener("click", () => openRegistration("employer"));
 });
-document.querySelector("[data-action='forgot-password']").addEventListener("click", () => {
-  setPortalFeedback(document.querySelector("#employer-login-feedback"), "La réinitialisation de mot de passe n'est pas disponible dans cette maquette : aucun courriel ne sera envoyé.");
-});
+document.querySelector("[data-action='forgot-password']").addEventListener("click", handlePasswordReset);
 document.querySelector("[data-portal-home]").addEventListener("keydown", (event) => {
   if (event.key === "Escape") showApplication();
 });
@@ -1600,6 +1975,10 @@ document.querySelector("#top-search").addEventListener("submit", (event) => {
 document.querySelector("#hero-search").addEventListener("submit", (event) => {
   event.preventDefault();
   setQuery(new FormData(event.currentTarget).get("query")?.toString() ?? "");
+});
+
+document.querySelectorAll("#top-query, #hero-query").forEach((input) => {
+  input.addEventListener("input", () => setQuery(input.value));
 });
 
 document.querySelectorAll("[data-search]").forEach((button) => {
@@ -1746,42 +2125,10 @@ document.querySelectorAll("[data-mode]").forEach((button) => {
 });
 
 window.addEventListener("storage", (event) => {
-  const renderCandidate = event.key === STORAGE_KEYS.saved
-    || event.key === STORAGE_KEYS.applied
-    || event.key === STORAGE_KEYS.companyJobs;
-  if (event.key === STORAGE_KEYS.demoAccounts) state.demoAccounts = readDemoAccounts();
-  if (event.key === STORAGE_KEYS.demoSession) {
-    const demoRole = readDemoSession(state.demoAccounts);
-    state.sessionRole = demoRole === "employer" ? "employer" : null;
-    if (state.sessionRole) {
-      setMode(state.sessionRole);
-      if (state.authPage) showApplication();
-    }
-    else {
-      syncLogoutButtons();
-      if (!state.authPage) showPortal();
-    }
-  }
-  if (event.key === STORAGE_KEYS.saved) state.saved = readStorage(STORAGE_KEYS.saved, []);
-  if (event.key === STORAGE_KEYS.applied) state.applied = readStorage(STORAGE_KEYS.applied, []);
-  if (event.key === STORAGE_KEYS.companyProfile) state.companyProfile = readStorage(STORAGE_KEYS.companyProfile, { status: "unverified" });
-  if (event.key === STORAGE_KEYS.profile) state.profile = readStorage(STORAGE_KEYS.profile, {});
-  if (event.key === STORAGE_KEYS.companyJobs) state.companyJobs = readStorage(STORAGE_KEYS.companyJobs, []);
-  if (event.key === STORAGE_KEYS.companyRequests) state.companyRequests = readStorage(STORAGE_KEYS.companyRequests, []);
-  if (event.key === STORAGE_KEYS.positions) state.positions = readStorage(STORAGE_KEYS.positions, {});
-  if (event.key === STORAGE_KEYS.notifications) state.notifications = readStorage(STORAGE_KEYS.notifications, { candidate: [], employer: [] });
   if (event.key === STORAGE_KEYS.settings) {
     state.settings = readStorage(STORAGE_KEYS.settings, { language: "fr", theme: "system" });
     applySettings();
   }
-  if (renderCandidate) renderJobs();
-  if (event.key === STORAGE_KEYS.profile || event.key === STORAGE_KEYS.companyRequests) {
-    syncProfile();
-    renderStudentProfiles();
-  }
-  renderCompanyDashboard();
-  syncCompanyProfile();
-  updateNotificationBadge();
 });
 
 document.querySelector("#publish-form").elements.expiresAt.min = new Date().toISOString().slice(0, 10);
@@ -1793,6 +2140,7 @@ renderCompanyDashboard();
 setMode(state.mode, { updateUrl: false });
 syncPortal();
 initializeStudentAuth();
+loadPublicCompanyJobs();
 
 countdownTimer = window.setInterval(updateCountdowns, 1000);
 window.addEventListener("pagehide", () => window.clearInterval(countdownTimer));
